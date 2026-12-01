@@ -15,6 +15,7 @@ them; `mmdc` validates them).
 | CONTRIBUTING.md | workflow, Conventional Commits, pre-push commands, defensibility rules table, how to add a finding | gitGraph + sequenceDiagram |
 | CHANGELOG.md | Keep a Changelog, `## [Unreleased]` on top, links at the bottom | — (exempt) |
 | SECURITY.md | supported versions, private reporting, forensic scope, verifying a release | — (exempt) |
+| .github/ISSUE_TEMPLATE/*.yml, .github/pull_request_template.md | issue forms (bug report, wrong or missing signal, feature request, documentation), `config.yml` with blank issues off and vulnerabilities routed to private reporting; PR checklist. Generic (no tool name), byte-identical in every tool, copied from the template unchanged; every form has the required "I removed real personal data, case data and secrets" checkbox | — (exempt) |
 | docs/architecture.md | module table (which file to replace for a new tool), run sequence, states, concurrency/cancel | flowchart, sequenceDiagram, stateDiagram-v2 |
 | docs/forensic-audit.md | log files, chain rule, actions table, evidence handling, ISO/IEC 27037 mapping, legal context | flowchart (chain), flowchart (evidence) |
 | docs/reports.md | report kinds, contents table, severity/status, findings catalogue with shows/does-not-prove, schemas, PDF notes | flowchart (tree), pie (example severities) |
