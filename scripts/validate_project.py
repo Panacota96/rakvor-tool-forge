@@ -38,6 +38,13 @@ REQUIRED_FILES = [
     "tests/verify_chain.py", "tests/validate_reports.py",
 ]
 REQUIRED_DIRS = ["src", "docs", "tests", "examples", "examples/sample/evidence"]
+# GitHub issue forms and PR template (R-031), byte-identical in every tool. A warning, not a failure, until the R-031
+# rollout has put them in every tool; then they move into REQUIRED_FILES.
+COMMUNITY_FILES = [
+    ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/wrong_signal.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml", ".github/ISSUE_TEMPLATE/documentation.yml",
+    ".github/ISSUE_TEMPLATE/config.yml", ".github/pull_request_template.md",
+]
 # Collection tools (input_mode "collection", e.g. RV Triage) read a live system or a volume, not evidence files: their
 # sample is a folder laid out like the source they read (examples/sample/source), and the main verb takes --source.
 COLLECTION_SAMPLE = "examples/sample/source"
@@ -135,6 +142,9 @@ def static_checks(root: Path, r: Report) -> dict:
           licence_ok(lic) and (root / "COMMERCIAL.md").is_file(),
           "" if licence_ok(lic) else "LICENSE must start with 'Required Notice: Copyright …' and/or the PolyForm title line")
     r.add("required files present", not missing, ", ".join(missing))
+    no_forms = [f for f in COMMUNITY_FILES if not (root / f).is_file()]
+    r.warn("issue forms and pull request template (.github/ISSUE_TEMPLATE/*, .github/pull_request_template.md)",
+           not no_forms, ", ".join(no_forms))
     if profile == "rust":
         guides = [f"docs/quick-guide{s}.md" for s in ("", ".es", ".fr")]
         no_guide = [g for g in guides if not (root / g).is_file()]
