@@ -21,7 +21,9 @@ that task.
 6. **Shared files are byte-identical** across repos:
    - `trust.rs`, `time.rs`, `outputs.rs`, `hash.rs`, `audit.rs` and `update.rs` (under `src/core/src/`);
    - the AppId table in `src/cli/tests/packaging.rs`;
-   - `deny.toml` and `tests/verify_chain.py`.
+   - `deny.toml`, `tests/verify_chain.py` and `scripts/check_doc_parity.py`;
+   - the GitHub community files under `.github/`: `ISSUE_TEMPLATE/{bug_report,wrong_signal,feature_request,documentation,config}.yml`
+     and `pull_request_template.md` (also in the forge root and both forge templates).
 
    A change to one goes to every copy and the forge Rust template in one go. Compare the SHA-256 of every copy.
 7. **Docs come from the code.** `usage-cli.md` is generated, each page has a Mermaid diagram, and user text exists
