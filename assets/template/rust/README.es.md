@@ -83,8 +83,9 @@ rv-hashinv scan -i D:\evidence -r --hash sha256,md5 --lang es --case CASE-2026-0
 $env:RV_SIGN_PASSWORD = Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText
 rv-hashinv scan -i D:\evidence -r --jurisdiction fr --sign-cert C:\certs\examiner.p12 --lang fr
 
-# Más tarde, pruebe que el log no fue alterado (también verifica el sello de tiempo RFC 3161 y la firma de la TSA;
-# agregue --tsa-ca <raíces de la TSA.pem> para validar la cadena del certificado de la TSA)
+# Más tarde, comprobar si el log de la ejecución se modificó después de escribirse (también verifica el
+# sello de tiempo RFC 3161 y la firma de la TSA; agregue --tsa-ca <raíces de la TSA.pem> para validar la
+# cadena del certificado de la TSA)
 rv-hashinv verify-log rakvor-out\logs\<RUN-ID>
 
 # ¿La ejecución fue sin red? Agregue el sello de tiempo confiable cuando vuelva la red
