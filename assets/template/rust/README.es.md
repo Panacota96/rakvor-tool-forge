@@ -9,8 +9,8 @@
 <!-- forge:description -->
 **Inventario de evidencia para informática forense.** RV HashInv calcula el hash de cada archivo que se le entrega
 (un archivo, una carpeta o una lista), detecta el tipo real de cada archivo, señala anomalías y escribe informes
-aptos para presentar ante un tribunal, con cada acción registrada en un log de auditoría que permite detectar
-cualquier manipulación.
+aptos para presentar ante un tribunal, con cada acción registrada en un log de auditoría encadenado, cuya
+verificación detecta una entrada editada, borrada o reordenada.
 <!-- /forge:description -->
 
 [![CI](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml/badge.svg)](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml)

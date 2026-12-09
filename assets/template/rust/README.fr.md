@@ -10,7 +10,7 @@
 **Inventaire des éléments de preuve pour l'investigation numérique.** RV HashInv calcule l'empreinte de chaque
 fichier qu'on lui confie (un fichier, un dossier ou une liste), détecte le type réel de chaque fichier, signale les
 anomalies et rédige des rapports utilisables en justice, chaque action étant inscrite dans un journal d'audit
-qui rend toute modification détectable.
+chaîné dont la vérification détecte une entrée modifiée, supprimée ou déplacée.
 <!-- /forge:description -->
 
 [![CI](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml/badge.svg)](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml)
