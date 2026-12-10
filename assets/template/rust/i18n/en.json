@@ -225,6 +225,163 @@
     "case_dir": "Case folder",
     "case_dir_hint": "optional: shared case folder (links the tools of one case)",
     "out_from_case": "Output folder: set by the case folder",
-    "evidence_ids": "Evidence IDs"
+    "evidence_ids": "Evidence IDs",
+    "remove_mark": "x"
+  },
+  "help": {
+    "panel": {
+      "open": "How to use",
+      "open_tip": "Help for this screen: what it is for, the steps, every field (required or optional) and what it writes.",
+      "title": "How to use",
+      "close": "Close",
+      "screens": "Screen:",
+      "purpose": "What this screen is for",
+      "steps": "Steps",
+      "fields": "Fields and buttons",
+      "required_note": "Fields marked * are required. Hover over a field in the window to see what it means.",
+      "col_field": "Field (as shown)",
+      "col_meaning": "What it means",
+      "col_required": "Required?",
+      "col_input": "What to enter",
+      "col_validation": "Invalid when",
+      "yes": "Required",
+      "no": "Optional",
+      "button": "Button",
+      "default": "default: %{value}",
+      "outputs": "What it writes and shows",
+      "read_only": "The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.",
+      "guide": "Full guide (English)",
+      "guide_file": "quick-guide.md",
+      "guide_open": "Open the guide",
+      "guide_missing": "Not found next to this program (portable copy or developer build): see docs/quick-guide.md in the release zip or the repository.",
+      "escape": "Escape also closes this panel."
+    },
+    "main": {
+      "title": "RV HashInv",
+      "purpose": "Reviews the evidence you add (files or folders) without changing it: hashes, real file type and anomalies, with reports and a hash-chained audit log. With a case folder, it also registers the evidence in the case.",
+      "steps": [
+        "Add the evidence: Add files..., Add folder..., type a path and press Add path, or drag files onto the window.",
+        "Optional: fill Case folder to work inside a shared case folder (the output folder is then set by the case).",
+        "Tick one or two hash algorithms.",
+        "Check the report language, the output folder, the examiner and the optional case ID, then the custody form, the trusted timestamp and the optional signing certificate.",
+        "Press Start review, follow the progress bar (Cancel writes partial reports), then press Open report or Open log folder."
+      ],
+      "outputs": [
+        "Without a case folder: <out>\\logs\\<RUN-ID> (audit.jsonl, audit.log, hashes.csv, environment.json, timestamp-SEQ.tsr/.json) and <out>\\reports\\<RUN-ID> (statistics.json, .html and .pdf per language, one folder per item).",
+        "With a case folder: <CASE>\\runs\\rv-hashinv\\<RUN-ID>\\logs and \\reports, plus case.json, case-log.jsonl and evidence\\registry.json/.csv in the case folder.",
+        "On screen: progress, elapsed and remaining time, counts by severity, the evidence ids of a case run and the warnings.",
+        "Your choices are written to the run's audit log as ui_* entries when the run starts."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Language of the window's labels and of this help. It does not change the report language.",
+          "input": "Pick English, Español or Français in the list (top right).",
+          "required": "no",
+          "default": "English"
+        },
+        "evidence": {
+          "meaning": "The files and folders to review. They are only read, never changed.",
+          "input": "Add files..., Add folder..., a path typed in the box (for example E:\\evidence\\photo.jpg) with Add path or Enter, or files dropped on the window.",
+          "required": "yes",
+          "validation": "Nothing added and no case folder (Start review stays disabled); a path that does not exist is reported as an error."
+        },
+        "remove_input": {
+          "meaning": "Removes that entry from the evidence list (the file is not touched).",
+          "input": "Click x next to the entry.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Reads the folders with their subfolders.",
+          "input": "Tick or untick.",
+          "required": "no",
+          "default": "ticked"
+        },
+        "case_dir": {
+          "meaning": "A shared case folder that links the tools of one case. The run is then written into it and the evidence is registered there.",
+          "input": "A folder path, for example E:\\CASE-014, or Browse...; leave empty for a run without a case.",
+          "required": "no",
+          "default": "empty (no case)",
+          "validation": "A folder that is not a case for an analysis tool, or a Case ID of another case: the start is refused with a message."
+        },
+        "hashes": {
+          "meaning": "The hash algorithms computed for every file.",
+          "input": "Tick one or two of md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 at start); with two ticked the others are disabled.",
+          "required": "yes",
+          "validation": "No algorithm or more than two (the last box cannot be unticked)."
+        },
+        "report_lang": {
+          "meaning": "Language of the reports: English, Español, Français or all three.",
+          "input": "Pick in the list.",
+          "required": "no",
+          "default": "English"
+        },
+        "out_dir": {
+          "meaning": "Where logs\\<RUN-ID> and reports\\<RUN-ID> are written. With a case folder it is set by the case and cannot be edited.",
+          "input": "A folder path, for example D:\\rakvor-out, or Browse... (prefilled with rakvor-out).",
+          "required": "yes",
+          "validation": "Empty without a case folder (Start review stays disabled), or a folder that cannot be written."
+        },
+        "examiner": {
+          "meaning": "Your name as recorded in the audit log and the reports.",
+          "input": "Free text, for example Examiner 1.",
+          "required": "no",
+          "default": "your Windows user name"
+        },
+        "case_id": {
+          "meaning": "A case reference printed on the reports; for a new case folder it is written once to case.json.",
+          "input": "Text, for example CASE-2026-014.",
+          "required": "no",
+          "default": "empty",
+          "validation": "With a case folder, an id of another case is refused."
+        },
+        "jurisdiction": {
+          "meaning": "The custody form written with the reports: Colombia (Fiscalia) or France (scelle).",
+          "input": "Pick in the list.",
+          "required": "no",
+          "default": "Colombia"
+        },
+        "tsa": {
+          "meaning": "Adds a trusted timestamp (RFC 3161) to the audit log, from the TSA address shown.",
+          "input": "Tick, and keep or type the TSA address (an http:// or https:// URL).",
+          "required": "no",
+          "default": "ticked, DigiCert's TSA address",
+          "validation": "TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command)."
+        },
+        "sign_cert": {
+          "meaning": "Your PKCS#12 certificate (.p12 or .pfx): every PDF report is signed with it.",
+          "input": "A file path or Browse...; leave empty for unsigned PDFs.",
+          "required": "no",
+          "default": "empty (PDFs not signed)",
+          "validation": "A file that does not exist: the start is refused with a message."
+        },
+        "sign_pass": {
+          "meaning": "The password of the signing certificate. Kept in memory only, never written to a log.",
+          "input": "The certificate's password.",
+          "required": "no",
+          "default": "empty",
+          "validation": "A wrong password: the certificate cannot be opened and an error is shown."
+        },
+        "start": {
+          "meaning": "Starts the review with the settings shown; they are locked while it runs.",
+          "input": "Click (enabled once evidence is added or a case folder is set).",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "Stops after the file being read; partial reports are written and the cancellation is in the audit log.",
+          "input": "Click (shown while it runs).",
+          "required": "button"
+        },
+        "open_report": {
+          "meaning": "Opens the statistics report (HTML) of the finished run.",
+          "input": "Click after the run.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Opens the run's log folder.",
+          "input": "Click after the run.",
+          "required": "button"
+        }
+      }
+    }
   }
 }

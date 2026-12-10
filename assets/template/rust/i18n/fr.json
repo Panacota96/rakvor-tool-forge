@@ -225,6 +225,163 @@
     "case_dir": "Dossier de l'affaire",
     "case_dir_hint": "facultatif : dossier partagé de l'affaire (relie les outils d'une même affaire)",
     "out_from_case": "Dossier de sortie : fixé par le dossier de l'affaire",
-    "evidence_ids": "ID des éléments"
+    "evidence_ids": "ID des éléments",
+    "remove_mark": "x"
+  },
+  "help": {
+    "panel": {
+      "open": "Mode d'emploi",
+      "open_tip": "Aide de cet écran : à quoi il sert, les étapes, chaque champ (obligatoire ou facultatif) et ce qu'il écrit.",
+      "title": "Mode d'emploi",
+      "close": "Fermer",
+      "screens": "Écran :",
+      "purpose": "À quoi sert cet écran",
+      "steps": "Étapes",
+      "fields": "Champs et boutons",
+      "required_note": "Les champs marqués * sont obligatoires. Survolez un champ de la fenêtre pour voir ce qu'il signifie.",
+      "col_field": "Champ (tel qu'affiché)",
+      "col_meaning": "Ce qu'il signifie",
+      "col_required": "Obligatoire ?",
+      "col_input": "Quoi saisir",
+      "col_validation": "Invalide si",
+      "yes": "Obligatoire",
+      "no": "Facultatif",
+      "button": "Bouton",
+      "default": "par défaut : %{value}",
+      "outputs": "Ce qu'il écrit et affiche",
+      "read_only": "Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.",
+      "guide": "Guide complet (français)",
+      "guide_file": "quick-guide.fr.md",
+      "guide_open": "Ouvrir le guide",
+      "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
+      "escape": "La touche Échap ferme aussi ce panneau."
+    },
+    "main": {
+      "title": "RV HashInv",
+      "purpose": "Analyse les éléments que vous ajoutez (fichiers ou dossiers) sans les modifier : empreintes, type réel de fichier et anomalies, avec des rapports et un journal d'audit chaîné par empreintes. Avec un dossier d'affaire, il enregistre aussi les éléments dans l'affaire.",
+      "steps": [
+        "Ajoutez les éléments : Ajouter des fichiers..., Ajouter un dossier..., saisissez un chemin et appuyez sur Ajouter le chemin, ou glissez des fichiers sur la fenêtre.",
+        "Facultatif : remplissez Dossier de l'affaire pour travailler dans un dossier d'affaire partagé (le dossier de sortie est alors fixé par l'affaire).",
+        "Cochez un ou deux algorithmes d'empreinte.",
+        "Vérifiez la langue des rapports, le dossier de sortie, l'expert et la référence facultative, puis la fiche de possession, l'horodatage et le certificat de signature facultatif.",
+        "Appuyez sur Lancer l'analyse, suivez la barre de progression (Annuler écrit des rapports partiels), puis appuyez sur Ouvrir le rapport ou Ouvrir le dossier des journaux."
+      ],
+      "outputs": [
+        "Sans dossier d'affaire : <out>\\logs\\<RUN-ID> (audit.jsonl, audit.log, hashes.csv, environment.json, timestamp-SEQ.tsr/.json) et <out>\\reports\\<RUN-ID> (statistics.json, .html et .pdf par langue, un dossier par élément).",
+        "Avec un dossier d'affaire : <CASE>\\runs\\rv-hashinv\\<RUN-ID>\\logs et \\reports, plus case.json, case-log.jsonl et evidence\\registry.json/.csv dans le dossier de l'affaire.",
+        "À l'écran : progression, temps écoulé et restant, comptes par gravité, les ID des éléments d'une exécution dans une affaire et les avertissements.",
+        "Vos choix sont écrits dans le journal d'audit de l'exécution comme entrées ui_* au lancement."
+      ],
+      "field": {
+        "ui_lang": {
+          "meaning": "Langue des libellés de la fenêtre et de cette aide. Elle ne change pas la langue des rapports.",
+          "input": "Choisissez English, Español ou Français dans la liste (en haut à droite).",
+          "required": "no",
+          "default": "anglais"
+        },
+        "evidence": {
+          "meaning": "Les fichiers et dossiers à analyser. Ils sont seulement lus, jamais modifiés.",
+          "input": "Ajouter des fichiers..., Ajouter un dossier..., un chemin saisi dans la zone (par exemple E:\\preuves\\photo.jpg) avec Ajouter le chemin ou Entrée, ou des fichiers déposés sur la fenêtre.",
+          "required": "yes",
+          "validation": "Rien d'ajouté et pas de dossier d'affaire (Lancer l'analyse reste désactivé) ; un chemin inexistant est signalé comme erreur."
+        },
+        "remove_input": {
+          "meaning": "Retire cette entrée de la liste (le fichier n'est pas touché).",
+          "input": "Cliquez sur x à côté de l'entrée.",
+          "required": "button"
+        },
+        "subfolders": {
+          "meaning": "Lit les dossiers avec leurs sous-dossiers.",
+          "input": "Cochez ou décochez.",
+          "required": "no",
+          "default": "cochée"
+        },
+        "case_dir": {
+          "meaning": "Un dossier d'affaire partagé qui relie les outils d'une affaire. L'exécution y est écrite et les éléments y sont enregistrés.",
+          "input": "Un chemin de dossier, par exemple E:\\CASE-014, ou Parcourir... ; laissez vide pour une exécution sans affaire.",
+          "required": "no",
+          "default": "vide (pas d'affaire)",
+          "validation": "Un dossier qui n'est pas une affaire pour un outil d'analyse, ou une référence d'une autre affaire : le lancement est refusé avec un message."
+        },
+        "hashes": {
+          "meaning": "Les algorithmes d'empreinte calculés pour chaque fichier.",
+          "input": "Cochez un ou deux parmi md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 au départ) ; avec deux cochés, les autres sont désactivés.",
+          "required": "yes",
+          "validation": "Aucun algorithme ou plus de deux (la dernière case ne peut pas être décochée)."
+        },
+        "report_lang": {
+          "meaning": "Langue des rapports : English, Español, Français ou les trois.",
+          "input": "Choisissez dans la liste.",
+          "required": "no",
+          "default": "anglais"
+        },
+        "out_dir": {
+          "meaning": "Où sont écrits logs\\<RUN-ID> et reports\\<RUN-ID>. Avec un dossier d'affaire, il est fixé par l'affaire et non modifiable.",
+          "input": "Un chemin de dossier, par exemple D:\\rakvor-out, ou Parcourir... (prérempli avec rakvor-out).",
+          "required": "yes",
+          "validation": "Vide sans dossier d'affaire (Lancer l'analyse reste désactivé), ou un dossier non inscriptible."
+        },
+        "examiner": {
+          "meaning": "Votre nom tel qu'il figure dans le journal d'audit et les rapports.",
+          "input": "Texte libre, par exemple Expert 1.",
+          "required": "no",
+          "default": "votre utilisateur Windows"
+        },
+        "case_id": {
+          "meaning": "Une référence imprimée sur les rapports ; pour un nouveau dossier d'affaire, elle est écrite une fois dans case.json.",
+          "input": "Texte, par exemple CASE-2026-014.",
+          "required": "no",
+          "default": "vide",
+          "validation": "Avec un dossier d'affaire, une référence d'une autre affaire est refusée."
+        },
+        "jurisdiction": {
+          "meaning": "La fiche de possession jointe aux rapports : Colombie (Fiscalía) ou France (scellé).",
+          "input": "Choisissez dans la liste.",
+          "required": "no",
+          "default": "Colombie"
+        },
+        "tsa": {
+          "meaning": "Ajoute un horodatage (RFC 3161) au journal d'audit, depuis l'adresse d'horodatage affichée.",
+          "input": "Cochez, et gardez ou saisissez l'adresse de l'autorité d'horodatage (une URL http:// ou https://).",
+          "required": "no",
+          "default": "cochée, l'adresse d'horodatage de DigiCert",
+          "validation": "Autorité injoignable : l'exécution continue et un avertissement signale l'horodatage manquant (ajoutez-le plus tard avec la commande timestamp)."
+        },
+        "sign_cert": {
+          "meaning": "Votre certificat PKCS#12 (.p12 ou .pfx) : chaque rapport PDF est signé avec.",
+          "input": "Un chemin de fichier ou Parcourir... ; laissez vide pour des PDF non signés.",
+          "required": "no",
+          "default": "vide (PDF non signés)",
+          "validation": "Un fichier inexistant : le lancement est refusé avec un message."
+        },
+        "sign_pass": {
+          "meaning": "Le mot de passe du certificat de signature. Gardé en mémoire seulement, jamais écrit dans un journal.",
+          "input": "Le mot de passe du certificat.",
+          "required": "no",
+          "default": "vide",
+          "validation": "Un mot de passe erroné : le certificat ne peut pas être ouvert et une erreur s'affiche."
+        },
+        "start": {
+          "meaning": "Lance l'analyse avec les réglages affichés ; ils sont verrouillés pendant l'exécution.",
+          "input": "Cliquez (actif dès qu'un élément est ajouté ou qu'un dossier d'affaire est indiqué).",
+          "required": "button"
+        },
+        "cancel": {
+          "meaning": "S'arrête après le fichier en cours ; des rapports partiels sont écrits et l'annulation figure dans le journal d'audit.",
+          "input": "Cliquez (affiché pendant l'exécution).",
+          "required": "button"
+        },
+        "open_report": {
+          "meaning": "Ouvre le rapport de statistiques (HTML) de l'exécution terminée.",
+          "input": "Cliquez après l'exécution.",
+          "required": "button"
+        },
+        "open_logs": {
+          "meaning": "Ouvre le dossier des journaux de l'exécution.",
+          "input": "Cliquez après l'exécution.",
+          "required": "button"
+        }
+      }
+    }
   }
 }
