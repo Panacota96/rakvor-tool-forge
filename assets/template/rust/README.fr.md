@@ -10,7 +10,7 @@
 **Inventaire des éléments de preuve pour l'investigation numérique.** RV HashInv calcule l'empreinte de chaque
 fichier qu'on lui confie (un fichier, un dossier ou une liste), détecte le type réel de chaque fichier, signale les
 anomalies et rédige des rapports utilisables en justice, chaque action étant inscrite dans un journal d'audit
-infalsifiable.
+chaîné dont la vérification détecte une entrée modifiée, supprimée ou déplacée.
 <!-- /forge:description -->
 
 [![CI](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml/badge.svg)](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml)
@@ -50,7 +50,7 @@ flowchart LR
 | **Un ou plusieurs** | Un fichier, plusieurs fichiers, des dossiers entiers (`--recursive`) ou un fichier de liste (`--input-list`). |
 | **Empreintes** | Choisissez 1 ou 2 parmi md5, sha1, sha256, sha512, sha3-256, blake3. Les deux sont calculées en une seule lecture. |
 | **Progression** | Barre de progression, temps écoulé, débit et temps restant estimé (CLI et GUI). Annulation possible à tout moment. |
-| **Auditable** | Chaque action est inscrite dans `logs/<RUN-ID>/audit.jsonl`, où chaque entrée porte l'empreinte de la précédente. `verify-log` détecte toute modification. |
+| **Auditable** | Chaque action est inscrite dans `logs/<RUN-ID>/audit.jsonl`, où chaque entrée porte l'empreinte de la précédente. `verify-log` détecte une entrée modifiée, supprimée ou déplacée (la troncature ou une réécriture complète, seulement avec le journal de l'affaire ou un horodatage). |
 | **Rapports** | Un rapport statistique par exécution et, pour **chaque fichier**, une revue technique et une synthèse pour le client, en HTML, PDF et JSON, en anglais, espagnol ou français. |
 | **Dossier de l'affaire** | `--case-dir` relie les outils Rakvor d'une même affaire : rv-hashinv (l'outil d'enregistrement) enregistre chaque fichier sous `E0001`, `E0002`, … afin que les outils suivants prouvent qu'ils ont examiné des copies identiques bit à bit ; `verify-case` vérifie tout le dossier. Voir [docs/case-folder.md](docs/case-folder.md) (en anglais). |
 
@@ -83,8 +83,9 @@ rv-hashinv scan -i D:\evidence -r --hash sha256,md5 --lang es --case CASE-2026-0
 $env:RV_SIGN_PASSWORD = Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText
 rv-hashinv scan -i D:\evidence -r --jurisdiction fr --sign-cert C:\certs\examiner.p12 --lang fr
 
-# Plus tard, prouvez que le journal n'a pas été modifié (vérifie aussi l'horodatage RFC 3161 et la signature de la TSA ;
-# ajoutez --tsa-ca <racines de la TSA.pem> pour valider la chaîne de certificats de la TSA)
+# Plus tard, vérifier si le journal d'exécution a été modifié après son écriture (vérifie aussi
+# l'horodatage RFC 3161 et la signature de la TSA ; ajoutez --tsa-ca <racines de la TSA.pem> pour valider
+# la chaîne de certificats de la TSA)
 rv-hashinv verify-log rakvor-out\logs\<RUN-ID>
 
 # L'exécution était hors ligne ? Ajoutez l'horodatage une fois le réseau revenu
