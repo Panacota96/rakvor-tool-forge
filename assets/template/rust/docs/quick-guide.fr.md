@@ -52,7 +52,7 @@ en mémoire, puis inscrite dans le journal d'audit de l'exécution sous forme d'
 | **Inclure les sous-dossiers** | Cochée par défaut : les dossiers sont lus avec leurs sous-dossiers. | `ui_recursive_changed` |
 | **Parcourir…** à côté de **Dossier de l'affaire** | Choisit le dossier partagé de l'affaire. Le dossier de sortie devient alors `<affaire>/runs/rv-hashinv/<RUN-ID>` et n'est plus modifiable. | `ui_case_dir_changed` |
 | **Parcourir…** à côté de **Dossier de sortie** | Choisit où `logs/` et `reports/` sont écrits (par défaut `rakvor-out`). | Rien avant l'exécution : le dossier utilisé est consigné dans `environment.json` |
-| **Horodatage qualifié** (case et adresse) | Coché par défaut. Demande à l'autorité RFC 3161 de cette adresse d'horodater le journal d'audit. | `ui_timestamp_changed` |
+| **Horodatage de confiance** (case et adresse) | Coché par défaut. Demande à l'autorité RFC 3161 de cette adresse d'horodater le journal d'audit. | `ui_timestamp_changed` |
 | **Parcourir…** à côté de **Certificat de signature (.p12/.pfx)** | Choisit votre certificat. Chaque rapport PDF est alors signé avec lui. Saisissez le **Mot de passe du certificat** dans le champ en dessous. Le mot de passe reste en mémoire et n'est jamais journalisé. | `ui_signing_certificate_changed` (le chemin seulement) |
 | **Lancer l'analyse** | Lance l'exécution avec les réglages affichés. | `ui_start_clicked`, puis toute l'exécution (voir [Dossiers de sortie](#dossiers-de-sortie)) |
 | **Annuler** | S'arrête après le fichier en cours de lecture et écrit des rapports partiels. | `item_cancelled`, `run_cancelled` |
@@ -63,7 +63,7 @@ en mémoire, puis inscrite dans le journal d'audit de l'exécution sous forme d'
 | **Avertissements** (panneau de résultat) | Liste les erreurs rencontrées pendant l'exécution. Lecture seule. | Rien ici : l'exécution consigne chaque erreur sous `item_error` |
 | **Mode d'emploi** (barre du haut, à droite) | Ouvre l'aide de cette fenêtre : à quoi elle sert, les étapes, chaque champ (obligatoire ou facultatif, valeur par défaut, quoi saisir, ce qui le rend invalide) et ce qu'elle écrit. **Fermer** ou Échap la ferme ; **Ouvrir le guide** ouvre cette page depuis le dossier d'installation. Les champs obligatoires sont marqués ` *` dans la fenêtre, et chaque champ affiche sa signification au survol. | `ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed` |
 
-Malgré son libellé, cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de services de
+Cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de services de
 confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut (DigiCert) ne l'est pas.
 
 Les sélecteurs (algorithmes d'empreinte, langue des rapports, langue de l'interface, fiche de traçabilité) sont aussi

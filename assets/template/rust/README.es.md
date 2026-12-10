@@ -9,7 +9,8 @@
 <!-- forge:description -->
 **Inventario de evidencia para informática forense.** RV HashInv calcula el hash de cada archivo que se le entrega
 (un archivo, una carpeta o una lista), detecta el tipo real de cada archivo, señala anomalías y escribe informes
-aptos para presentar ante un tribunal, con cada acción registrada en un log de auditoría a prueba de manipulación.
+aptos para presentar ante un tribunal, con cada acción registrada en un log de auditoría encadenado, cuya
+verificación detecta una entrada editada, borrada o reordenada.
 <!-- /forge:description -->
 
 [![CI](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml/badge.svg)](https://github.com/Panacota96/rv-hashinv/actions/workflows/ci.yml)
@@ -49,7 +50,7 @@ flowchart LR
 | **Uno o muchos** | Un archivo, varios archivos, carpetas completas (`--recursive`) o un archivo de lista (`--input-list`). |
 | **Hash** | Elija 1 o 2 de md5, sha1, sha256, sha512, sha3-256, blake3. Ambos se calculan en la misma lectura. |
 | **Progreso** | Barra de progreso, tiempo transcurrido, velocidad y tiempo restante estimado (CLI y GUI). Se puede cancelar en cualquier momento. |
-| **Auditable** | Cada acción va a `logs/<RUN-ID>/audit.jsonl`, donde cada entrada lleva el hash de la anterior. `verify-log` detecta cualquier edición. |
+| **Auditable** | Cada acción va a `logs/<RUN-ID>/audit.jsonl`, donde cada entrada lleva el hash de la anterior. `verify-log` detecta una entrada editada, borrada o reordenada (el truncado o una reescritura completa, solo con el registro del caso o un sello de tiempo). |
 | **Informes** | Un informe estadístico por ejecución y, para **cada archivo**, una revisión técnica y un resumen para el cliente, en HTML, PDF y JSON, en inglés, español o francés. |
 | **Carpeta del caso** | `--case-dir` enlaza las herramientas Rakvor de un caso: rv-hashinv (la herramienta de recepción de evidencia) registra cada archivo como `E0001`, `E0002`, … para que las herramientas posteriores prueben que examinaron copias idénticas bit a bit; `verify-case` verifica toda la carpeta. Ver [docs/case-folder.md](docs/case-folder.md) (en inglés). |
 
@@ -82,8 +83,9 @@ rv-hashinv scan -i D:\evidence -r --hash sha256,md5 --lang es --case CASE-2026-0
 $env:RV_SIGN_PASSWORD = Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText
 rv-hashinv scan -i D:\evidence -r --jurisdiction fr --sign-cert C:\certs\examiner.p12 --lang fr
 
-# Más tarde, pruebe que el log no fue alterado (también verifica el sello de tiempo RFC 3161 y la firma de la TSA;
-# agregue --tsa-ca <raíces de la TSA.pem> para validar la cadena del certificado de la TSA)
+# Más tarde, comprobar si el log de la ejecución se modificó después de escribirse (también verifica el
+# sello de tiempo RFC 3161 y la firma de la TSA; agregue --tsa-ca <raíces de la TSA.pem> para validar la
+# cadena del certificado de la TSA)
 rv-hashinv verify-log rakvor-out\logs\<RUN-ID>
 
 # ¿La ejecución fue sin red? Agregue el sello de tiempo confiable cuando vuelva la red

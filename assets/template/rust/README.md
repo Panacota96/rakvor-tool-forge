@@ -47,7 +47,7 @@ flowchart LR
 | **Single or bulk** | One file, many files, whole folders (`--recursive`) or a list file (`--input-list`). |
 | **Hashing** | Choose 1 or 2 of md5, sha1, sha256, sha512, sha3-256, blake3. Both are computed in the same read. |
 | **Progress** | Progress bar, elapsed time, throughput and estimated time remaining (CLI and GUI). Cancel at any time. |
-| **Auditable** | Every action goes to `logs/<RUN-ID>/audit.jsonl`, where each entry carries the hash of the previous one. `verify-log` detects any edit. |
+| **Auditable** | Every action goes to `logs/<RUN-ID>/audit.jsonl`, where each entry carries the hash of the previous one. `verify-log` detects an edited, deleted or reordered entry (truncation or a full rewrite only with the case log or a timestamp). |
 | **Reports** | A statistics report per run, and for **each file** a technical review and a customer summary — HTML, PDF and JSON, in English, Spanish or French. |
 | **Case folder** | `--case-dir` links the Rakvor tools of one case: rv-hashinv (the intake tool) registers each file as `E0001`, `E0002`, … so later tools prove they examined bit-identical copies; `verify-case` checks the whole folder. See [docs/case-folder.md](docs/case-folder.md). |
 
@@ -80,8 +80,8 @@ rv-hashinv scan -i D:\evidence -r --hash sha256,md5 --lang es --case CASE-2026-0
 $env:RV_SIGN_PASSWORD = Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText
 rv-hashinv scan -i D:\evidence -r --jurisdiction fr --sign-cert C:\certs\examiner.p12 --lang fr
 
-# Later, prove the log was not altered (also checks the RFC 3161 timestamp and its TSA signature;
-# add --tsa-ca <TSA roots.pem> to validate the TSA certificate chain)
+# Later, check whether the run log was changed after it was written (also checks the RFC 3161
+# timestamp and its TSA signature; add --tsa-ca <TSA roots.pem> to validate the TSA certificate chain)
 rv-hashinv verify-log rakvor-out\logs\<RUN-ID>
 
 # The run was offline? Add the trusted timestamp once the network is back
