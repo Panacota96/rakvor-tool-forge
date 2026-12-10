@@ -2,7 +2,7 @@
 
 Everything RV HashInv does is written to `<OUT>/logs/<RUN-ID>/`. The folder is designed so that a second
 examiner, months later, can check **what was done, to which files, by whom, with which tool version**, and
-that the record was not altered.
+whether the record was changed in a way its chain and anchors detect.
 
 | File | Content |
 | --- | --- |
