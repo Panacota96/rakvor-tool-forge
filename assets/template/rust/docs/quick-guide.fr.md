@@ -61,6 +61,7 @@ en mémoire, puis inscrite dans le journal d'audit de l'exécution sous forme d'
 | **Expert** et **Référence du dossier** (champs de texte) | Le nom de l'expert (par défaut, votre utilisateur Windows) et une référence facultative de l'affaire. | Rien avant l'exécution : l'expert est inscrit dans chaque entrée d'audit et chaque rapport, la référence sur les rapports |
 | **ID des éléments** (panneau de résultat) | Après une exécution dans un dossier d'affaire, liste l'ID (E0001…) de chaque élément et son statut. Lecture seule. | Rien |
 | **Avertissements** (panneau de résultat) | Liste les erreurs rencontrées pendant l'exécution. Lecture seule. | Rien ici : l'exécution consigne chaque erreur sous `item_error` |
+| **Mode d'emploi** (barre du haut, à droite) | Ouvre l'aide de cette fenêtre : à quoi elle sert, les étapes, chaque champ (obligatoire ou facultatif, valeur par défaut, quoi saisir, ce qui le rend invalide) et ce qu'elle écrit. **Fermer** ou Échap la ferme ; **Ouvrir le guide** ouvre cette page depuis le dossier d'installation. Les champs obligatoires sont marqués ` *` dans la fenêtre, et chaque champ affiche sa signification au survol. | `ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed` |
 
 Malgré son libellé, cet horodatage n'est qualifié au sens d'eIDAS que si l'adresse est celle d'un prestataire de services de
 confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adresse par défaut (DigiCert) ne l'est pas.
@@ -68,6 +69,53 @@ confiance qualifié (QTSP) inscrit sur une liste de confiance de l'UE ; l'adress
 Les sélecteurs (algorithmes d'empreinte, langue des rapports, langue de l'interface, fiche de traçabilité) sont aussi
 consignés : `ui_hash_selection_changed`, `ui_language_changed`, `ui_interface_language_changed` et
 `ui_jurisdiction_changed`.
+
+## Aide intégrée : les champs de la fenêtre
+
+Le même texte que le panneau **Mode d'emploi**, généré depuis `i18n/fr.json` (section `help`) : un test échoue si les deux diffèrent.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV HashInv
+
+Analyse les éléments que vous ajoutez (fichiers ou dossiers) sans les modifier : empreintes, type réel de fichier et anomalies, avec des rapports et un journal d'audit chaîné par empreintes. Avec un dossier d'affaire, il enregistre aussi les éléments dans l'affaire.
+
+1. Ajoutez les éléments : Ajouter des fichiers..., Ajouter un dossier..., saisissez un chemin et appuyez sur Ajouter le chemin, ou glissez des fichiers sur la fenêtre.
+2. Facultatif : remplissez Dossier de l'affaire pour travailler dans un dossier d'affaire partagé (le dossier de sortie est alors fixé par l'affaire).
+3. Cochez un ou deux algorithmes d'empreinte.
+4. Vérifiez la langue des rapports, le dossier de sortie, l'expert et la référence facultative, puis la fiche de possession, l'horodatage et le certificat de signature facultatif.
+5. Appuyez sur Lancer l'analyse, suivez la barre de progression (Annuler écrit des rapports partiels), puis appuyez sur Ouvrir le rapport ou Ouvrir le dossier des journaux.
+
+| Champ (tel qu'affiché) | Ce qu'il signifie | Obligatoire ? | Quoi saisir | Invalide si |
+| --- | --- | --- | --- | --- |
+| **Langue de l'interface** | Langue des libellés de la fenêtre et de cette aide. Elle ne change pas la langue des rapports. | Facultatif (par défaut : anglais) | Choisissez English, Español ou Français dans la liste (en haut à droite). | - |
+| **1. Éléments de preuve** | Les fichiers et dossiers à analyser. Ils sont seulement lus, jamais modifiés. | Obligatoire | Ajouter des fichiers..., Ajouter un dossier..., un chemin saisi dans la zone (par exemple E:\preuves\photo.jpg) avec Ajouter le chemin ou Entrée, ou des fichiers déposés sur la fenêtre. | Rien d'ajouté et pas de dossier d'affaire (Lancer l'analyse reste désactivé) ; un chemin inexistant est signalé comme erreur. |
+| **x** | Retire cette entrée de la liste (le fichier n'est pas touché). | Bouton | Cliquez sur x à côté de l'entrée. | - |
+| **Inclure les sous-dossiers** | Lit les dossiers avec leurs sous-dossiers. | Facultatif (par défaut : cochée) | Cochez ou décochez. | - |
+| **Dossier de l'affaire** | Un dossier d'affaire partagé qui relie les outils d'une affaire. L'exécution y est écrite et les éléments y sont enregistrés. | Facultatif (par défaut : vide (pas d'affaire)) | Un chemin de dossier, par exemple E:\CASE-014, ou Parcourir... ; laissez vide pour une exécution sans affaire. | Un dossier qui n'est pas une affaire pour un outil d'analyse, ou une référence d'une autre affaire : le lancement est refusé avec un message. |
+| **2. Algorithmes d'empreinte (1 ou 2)** | Les algorithmes d'empreinte calculés pour chaque fichier. | Obligatoire | Cochez un ou deux parmi md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 au départ) ; avec deux cochés, les autres sont désactivés. | Aucun algorithme ou plus de deux (la dernière case ne peut pas être décochée). |
+| **Langue des rapports** | Langue des rapports : English, Español, Français ou les trois. | Facultatif (par défaut : anglais) | Choisissez dans la liste. | - |
+| **Dossier de sortie** | Où sont écrits logs\&lt;RUN-ID&gt; et reports\&lt;RUN-ID&gt;. Avec un dossier d'affaire, il est fixé par l'affaire et non modifiable. | Obligatoire | Un chemin de dossier, par exemple D:\rakvor-out, ou Parcourir... (prérempli avec rakvor-out). | Vide sans dossier d'affaire (Lancer l'analyse reste désactivé), ou un dossier non inscriptible. |
+| **Expert** | Votre nom tel qu'il figure dans le journal d'audit et les rapports. | Facultatif (par défaut : votre utilisateur Windows) | Texte libre, par exemple Expert 1. | - |
+| **Référence du dossier** | Une référence imprimée sur les rapports ; pour un nouveau dossier d'affaire, elle est écrite une fois dans case.json. | Facultatif (par défaut : vide) | Texte, par exemple CASE-2026-014. | Avec un dossier d'affaire, une référence d'une autre affaire est refusée. |
+| **Fiche de possession** | La fiche de possession jointe aux rapports : Colombie (Fiscalía) ou France (scellé). | Facultatif (par défaut : Colombie) | Choisissez dans la liste. | - |
+| **Horodatage qualifié** | Ajoute un horodatage (RFC 3161) au journal d'audit, depuis l'adresse d'horodatage affichée. | Facultatif (par défaut : cochée, l'adresse d'horodatage de DigiCert) | Cochez, et gardez ou saisissez l'adresse de l'autorité d'horodatage (une URL http:// ou https://). | Autorité injoignable : l'exécution continue et un avertissement signale l'horodatage manquant (ajoutez-le plus tard avec la commande timestamp). |
+| **Certificat de signature (.p12/.pfx)** | Votre certificat PKCS#12 (.p12 ou .pfx) : chaque rapport PDF est signé avec. | Facultatif (par défaut : vide (PDF non signés)) | Un chemin de fichier ou Parcourir... ; laissez vide pour des PDF non signés. | Un fichier inexistant : le lancement est refusé avec un message. |
+| **Mot de passe du certificat** | Le mot de passe du certificat de signature. Gardé en mémoire seulement, jamais écrit dans un journal. | Facultatif (par défaut : vide) | Le mot de passe du certificat. | Un mot de passe erroné : le certificat ne peut pas être ouvert et une erreur s'affiche. |
+| **Lancer l'analyse** | Lance l'analyse avec les réglages affichés ; ils sont verrouillés pendant l'exécution. | Bouton | Cliquez (actif dès qu'un élément est ajouté ou qu'un dossier d'affaire est indiqué). | - |
+| **Annuler** | S'arrête après le fichier en cours ; des rapports partiels sont écrits et l'annulation figure dans le journal d'audit. | Bouton | Cliquez (affiché pendant l'exécution). | - |
+| **Ouvrir le rapport** | Ouvre le rapport de statistiques (HTML) de l'exécution terminée. | Bouton | Cliquez après l'exécution. | - |
+| **Ouvrir le dossier des journaux** | Ouvre le dossier des journaux de l'exécution. | Bouton | Cliquez après l'exécution. | - |
+
+Ce qu'il écrit et affiche:
+
+- Sans dossier d'affaire : &lt;out&gt;\logs\&lt;RUN-ID&gt; (audit.jsonl, audit.log, hashes.csv, environment.json, timestamp-SEQ.tsr/.json) et &lt;out&gt;\reports\&lt;RUN-ID&gt; (statistics.json, .html et .pdf par langue, un dossier par élément).
+- Avec un dossier d'affaire : &lt;CASE&gt;\runs\rv-hashinv\&lt;RUN-ID&gt;\logs et \reports, plus case.json, case-log.jsonl et evidence\registry.json/.csv dans le dossier de l'affaire.
+- À l'écran : progression, temps écoulé et restant, comptes par gravité, les ID des éléments d'une exécution dans une affaire et les avertissements.
+- Vos choix sont écrits dans le journal d'audit de l'exécution comme entrées ui_\* au lancement.
+
+Les éléments de preuve ne sont jamais modifiés : les outils Rakvor les lisent seulement. Chaque résultat est un signal, pas un verdict : il dit ce qui a été observé, pas ce que cela prouve.
+<!-- help:end -->
 
 ## Tâche 1 : analyser un fichier ou un dossier
 

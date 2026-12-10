@@ -80,9 +80,47 @@ def test_community_files_rust() -> None:
     check_community_files("rust")
 
 
+def test_gui_help_is_checked_rust() -> None:
+    """A scaffolded Rust tool passes the in-app help check (R-045); it fails when a GUI field loses its help in one
+    language, when the form draws a field the registry does not list, or when an entry is orphaned."""
+    import json
+    sys.path.insert(0, str(SCAFFOLD.parent))
+    import validate_project as vp
+
+    name = "in-app help: every GUI field"
+
+    def failed(project: Path) -> list[dict]:
+        r = vp.Report()
+        vp.static_checks(project, r)
+        return [c for c in r.failed if c["name"].startswith(name)]
+
+    with tempfile.TemporaryDirectory(prefix="forge-scaffold-test-") as tmp:
+        project = scaffold("rust", Path(tmp))
+        help_rs = project / "src/gui/src/help.rs"
+        reference = SCAFFOLD.parent.parent / "assets/template/rust/src/gui/src/help.rs"
+        assert help_rs.read_bytes() == reference.read_bytes(), "help.rs must stay generic (byte-identical)"
+        assert not failed(project), failed(project)
+        es = project / "i18n/es.json"
+        original = es.read_text(encoding="utf-8")
+        cat = json.loads(original)
+        del cat["help"]["main"]["field"]["examiner"]["meaning"]
+        es.write_text(json.dumps(cat, ensure_ascii=False, indent=2), encoding="utf-8")
+        assert any("es: help.main.field.examiner.meaning" in c["detail"] for c in failed(project)), failed(project)
+        cat = json.loads(original)
+        cat["help"]["main"]["field"]["gone"] = cat["help"]["main"]["field"]["examiner"]
+        es.write_text(json.dumps(cat, ensure_ascii=False, indent=2), encoding="utf-8")
+        assert any("help.main.field.gone is orphaned" in c["detail"] for c in failed(project)), failed(project)
+        es.write_text(original, encoding="utf-8")
+        app = project / "src/gui/src/app.rs"
+        extra = 'fn x(h: &crate::help::Help, r: egui::Response) { h.field_tip(r, "main", "new_field"); }'
+        app.write_text(app.read_text(encoding="utf-8") + extra, encoding="utf-8")
+        assert any("main.new_field" in c["detail"] for c in failed(project)), failed(project)
+
+
 if __name__ == "__main__":
     test_repo_url_reaches_licence_files_python()
     test_repo_url_reaches_licence_files_rust()
     test_community_files_python()
     test_community_files_rust()
+    test_gui_help_is_checked_rust()
     print("ok")
