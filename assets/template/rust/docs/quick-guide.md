@@ -57,12 +57,60 @@ then written to the run's audit log as a `ui_*` entry when the run starts.
 | **Examiner** and **Case ID** (text fields) | The examiner's name (default: your Windows user) and an optional case reference. | Nothing until the run: the examiner is written in every audit entry and report, the case ID on the reports |
 | **Evidence IDs** (result panel) | After a run in a case folder, lists each item's evidence id (E0001…) and its status. Read-only. | Nothing |
 | **Warnings** (result panel) | Lists the errors met during the run. Read-only. | Nothing here: the run logs each error as `item_error` |
+| **How to use** (top bar, right) | Opens the help of this window: what it is for, the steps, every field (required or optional, default, what to enter, what makes it invalid) and what it writes. **Close** or Escape closes it; **Open the guide** opens this page from the install folder. Required fields are marked ` *` in the window, and every field shows its meaning when hovered. | `ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed` |
 
 The timestamp is eIDAS-qualified only if the TSA address is that of a qualified trust service provider (QTSP) on an EU
 trusted list; the default address (DigiCert) is not one.
 
 The selectors (hash algorithms, report language, interface language, custody form) are recorded too:
 `ui_hash_selection_changed`, `ui_language_changed`, `ui_interface_language_changed` and `ui_jurisdiction_changed`.
+
+## In-app help: the fields of the window
+
+The same text as the **How to use** panel, generated from `i18n/en.json` (section `help`): a test fails when the two differ.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV HashInv
+
+Reviews the evidence you add (files or folders) without changing it: hashes, real file type and anomalies, with reports and a hash-chained audit log. With a case folder, it also registers the evidence in the case.
+
+1. Add the evidence: Add files..., Add folder..., type a path and press Add path, or drag files onto the window.
+2. Optional: fill Case folder to work inside a shared case folder (the output folder is then set by the case).
+3. Tick one or two hash algorithms.
+4. Check the report language, the output folder, the examiner and the optional case ID, then the custody form, the trusted timestamp and the optional signing certificate.
+5. Press Start review, follow the progress bar (Cancel writes partial reports), then press Open report or Open log folder.
+
+| Field (as shown) | What it means | Required? | What to enter | Invalid when |
+| --- | --- | --- | --- | --- |
+| **Interface language** | Language of the window's labels and of this help. It does not change the report language. | Optional (default: English) | Pick English, Español or Français in the list (top right). | - |
+| **1. Evidence** | The files and folders to review. They are only read, never changed. | Required | Add files..., Add folder..., a path typed in the box (for example E:\evidence\photo.jpg) with Add path or Enter, or files dropped on the window. | Nothing added and no case folder (Start review stays disabled); a path that does not exist is reported as an error. |
+| **x** | Removes that entry from the evidence list (the file is not touched). | Button | Click x next to the entry. | - |
+| **Include subfolders** | Reads the folders with their subfolders. | Optional (default: ticked) | Tick or untick. | - |
+| **Case folder** | A shared case folder that links the tools of one case. The run is then written into it and the evidence is registered there. | Optional (default: empty (no case)) | A folder path, for example E:\CASE-014, or Browse...; leave empty for a run without a case. | A folder that is not a case for an analysis tool, or a Case ID of another case: the start is refused with a message. |
+| **2. Hash algorithms (choose 1 or 2)** | The hash algorithms computed for every file. | Required | Tick one or two of md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 at start); with two ticked the others are disabled. | No algorithm or more than two (the last box cannot be unticked). |
+| **Report language** | Language of the reports: English, Español, Français or all three. | Optional (default: English) | Pick in the list. | - |
+| **Output folder** | Where logs\&lt;RUN-ID&gt; and reports\&lt;RUN-ID&gt; are written. With a case folder it is set by the case and cannot be edited. | Required | A folder path, for example D:\rakvor-out, or Browse... (prefilled with rakvor-out). | Empty without a case folder (Start review stays disabled), or a folder that cannot be written. |
+| **Examiner** | Your name as recorded in the audit log and the reports. | Optional (default: your Windows user name) | Free text, for example Examiner 1. | - |
+| **Case ID** | A case reference printed on the reports; for a new case folder it is written once to case.json. | Optional (default: empty) | Text, for example CASE-2026-014. | With a case folder, an id of another case is refused. |
+| **Custody form** | The custody form written with the reports: Colombia (Fiscalia) or France (scelle). | Optional (default: Colombia) | Pick in the list. | - |
+| **Trusted timestamp** | Adds a trusted timestamp (RFC 3161) to the audit log, from the TSA address shown. | Optional (default: ticked, DigiCert's TSA address) | Tick, and keep or type the TSA address (an http:// or https:// URL). | TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command). |
+| **Signing certificate (.p12/.pfx)** | Your PKCS#12 certificate (.p12 or .pfx): every PDF report is signed with it. | Optional (default: empty (PDFs not signed)) | A file path or Browse...; leave empty for unsigned PDFs. | A file that does not exist: the start is refused with a message. |
+| **Certificate password** | The password of the signing certificate. Kept in memory only, never written to a log. | Optional (default: empty) | The certificate's password. | A wrong password: the certificate cannot be opened and an error is shown. |
+| **Start review** | Starts the review with the settings shown; they are locked while it runs. | Button | Click (enabled once evidence is added or a case folder is set). | - |
+| **Cancel** | Stops after the file being read; partial reports are written and the cancellation is in the audit log. | Button | Click (shown while it runs). | - |
+| **Open report** | Opens the statistics report (HTML) of the finished run. | Button | Click after the run. | - |
+| **Open log folder** | Opens the run's log folder. | Button | Click after the run. | - |
+
+What it writes and shows:
+
+- Without a case folder: &lt;out&gt;\logs\&lt;RUN-ID&gt; (audit.jsonl, audit.log, hashes.csv, environment.json, timestamp-SEQ.tsr/.json) and &lt;out&gt;\reports\&lt;RUN-ID&gt; (statistics.json, .html and .pdf per language, one folder per item).
+- With a case folder: &lt;CASE&gt;\runs\rv-hashinv\&lt;RUN-ID&gt;\logs and \reports, plus case.json, case-log.jsonl and evidence\registry.json/.csv in the case folder.
+- On screen: progress, elapsed and remaining time, counts by severity, the evidence ids of a case run and the warnings.
+- Your choices are written to the run's audit log as ui_\* entries when the run starts.
+
+The evidence is never modified: Rakvor tools only read it. Every result is a signal, not a verdict: it says what was observed, not what it proves.
+<!-- help:end -->
 
 ## Task 1: Scan a file or a folder
 

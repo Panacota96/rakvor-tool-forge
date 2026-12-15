@@ -60,6 +60,7 @@ escribe en el log de auditoría de la ejecución como una entrada `ui_*` cuando 
 | **Perito** e **ID del caso** (campos de texto) | El nombre del perito (por defecto, su usuario de Windows) y una referencia opcional del caso. | Nada hasta la ejecución: el perito se escribe en cada entrada de auditoría y en cada informe, el ID del caso en los informes |
 | **ID de evidencia** (panel de resultado) | Tras una ejecución en una carpeta del caso, lista el ID de evidencia (E0001…) de cada elemento y su estado. Solo lectura. | Nada |
 | **Advertencias** (panel de resultado) | Lista los errores encontrados durante la ejecución. Solo lectura. | Nada aquí: la ejecución registra cada error como `item_error` |
+| **Cómo usar** (barra superior, a la derecha) | Abre la ayuda de esta ventana: para qué sirve, los pasos, cada campo (obligatorio u opcional, valor por defecto, qué escribir, qué lo hace no válido) y lo que escribe. **Cerrar** o Escape la cierra; **Abrir la guía** abre esta página desde la carpeta de instalación. Los campos obligatorios llevan ` *` en la ventana, y cada campo muestra su significado al pasar el ratón. | `ui_help_opened`, `ui_help_guide_opened`, `ui_help_closed` |
 
 El sello de tiempo solo es cualificado según eIDAS si la dirección de la TSA es la de un prestador cualificado de servicios
 de confianza (QTSP) inscrito en una lista de confianza de la UE; la dirección por defecto (DigiCert) no lo es.
@@ -67,6 +68,53 @@ de confianza (QTSP) inscrito en una lista de confianza de la UE; la dirección p
 Los selectores (algoritmos de hash, idioma de los informes, idioma de la interfaz, formato de custodia) también se
 registran: `ui_hash_selection_changed`, `ui_language_changed`, `ui_interface_language_changed` y
 `ui_jurisdiction_changed`.
+
+## Ayuda en la aplicación: los campos de la ventana
+
+El mismo texto que el panel **Cómo usar**, generado desde `i18n/es.json` (sección `help`): una prueba falla si ambos difieren.
+
+<!-- help:begin (generated from i18n help data: do not edit by hand) -->
+
+### RV HashInv
+
+Revisa la evidencia que agrega (archivos o carpetas) sin cambiarla: hashes, tipo real de archivo y anomalías, con informes y un log de auditoría encadenado por hash. Con una carpeta del caso, también registra la evidencia en el caso.
+
+1. Agregue la evidencia: Agregar archivos..., Agregar carpeta..., escriba una ruta y pulse Agregar ruta, o arrastre archivos sobre la ventana.
+2. Opcional: rellene Carpeta del caso para trabajar en una carpeta del caso compartida (la carpeta de salida la fija entonces el caso).
+3. Marque uno o dos algoritmos de hash.
+4. Revise el idioma de los informes, la carpeta de salida, el perito y el ID del caso opcional, luego el formato de custodia, el sello de tiempo confiable y el certificado de firma opcional.
+5. Pulse Iniciar revisión, siga la barra de progreso (Cancelar escribe informes parciales) y pulse Abrir informe o Abrir carpeta de logs.
+
+| Campo (como se ve) | Qué significa | ¿Obligatorio? | Qué escribir | No es válido si |
+| --- | --- | --- | --- | --- |
+| **Idioma de la interfaz** | Idioma de las etiquetas de la ventana y de esta ayuda. No cambia el idioma de los informes. | Opcional (por defecto: inglés) | Elija English, Español o Français en la lista (arriba a la derecha). | - |
+| **1. Evidencia** | Los archivos y carpetas a revisar. Solo se leen, nunca se cambian. | Obligatorio | Agregar archivos..., Agregar carpeta..., una ruta escrita en el cuadro (por ejemplo E:\evidencia\foto.jpg) con Agregar ruta o Intro, o archivos soltados sobre la ventana. | Nada agregado y sin carpeta del caso (Iniciar revisión queda desactivado); una ruta que no existe se informa como error. |
+| **x** | Quita esa entrada de la lista de evidencia (el archivo no se toca). | Botón | Haga clic en x junto a la entrada. | - |
+| **Incluir subcarpetas** | Lee las carpetas con sus subcarpetas. | Opcional (por defecto: marcada) | Marque o desmarque. | - |
+| **Carpeta del caso** | Una carpeta del caso compartida que une las herramientas de un caso. La ejecución se escribe allí y la evidencia se registra allí. | Opcional (por defecto: vacía (sin caso)) | Una ruta de carpeta, por ejemplo E:\CASE-014, o Examinar...; déjela vacía para una ejecución sin caso. | Una carpeta que no es un caso para una herramienta de análisis, o un ID del caso de otro caso: el inicio se rechaza con un mensaje. |
+| **2. Algoritmos de hash (elija 1 o 2)** | Los algoritmos de hash calculados para cada archivo. | Obligatorio | Marque uno o dos de md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 al inicio); con dos marcados los demás se desactivan. | Ningún algoritmo o más de dos (la última casilla no se puede desmarcar). |
+| **Idioma de los informes** | Idioma de los informes: English, Español, Français o los tres. | Opcional (por defecto: inglés) | Elija en la lista. | - |
+| **Carpeta de salida** | Dónde se escriben logs\&lt;RUN-ID&gt; y reports\&lt;RUN-ID&gt;. Con una carpeta del caso la fija el caso y no se puede editar. | Obligatorio | Una ruta de carpeta, por ejemplo D:\rakvor-out, o Examinar... (con rakvor-out ya escrito). | Vacía sin carpeta del caso (Iniciar revisión queda desactivado), o una carpeta donde no se puede escribir. |
+| **Perito** | Su nombre tal como queda en el log de auditoría y en los informes. | Opcional (por defecto: su usuario de Windows) | Texto libre, por ejemplo Perito 1. | - |
+| **ID del caso** | Una referencia del caso impresa en los informes; en una carpeta del caso nueva se escribe una vez en case.json. | Opcional (por defecto: vacío) | Texto, por ejemplo CASE-2026-014. | Con carpeta del caso, un ID de otro caso se rechaza. |
+| **Formato de custodia** | El formato de custodia que acompaña los informes: Colombia (Fiscalía) o Francia (scellé). | Opcional (por defecto: Colombia) | Elija en la lista. | - |
+| **Sello de tiempo confiable** | Añade un sello de tiempo confiable (RFC 3161) al log de auditoría, desde la dirección de TSA indicada. | Opcional (por defecto: marcada, la dirección de TSA de DigiCert) | Marque, y deje o escriba la dirección de la TSA (una URL http:// o https://). | TSA inalcanzable: la ejecución sigue y una advertencia indica que falta el sello (añádalo después con el comando timestamp). |
+| **Certificado de firma (.p12/.pfx)** | Su certificado PKCS#12 (.p12 o .pfx): cada informe PDF se firma con él. | Opcional (por defecto: vacío (PDF sin firma)) | Una ruta de archivo o Examinar...; déjelo vacío para PDF sin firma. | Un archivo que no existe: el inicio se rechaza con un mensaje. |
+| **Contraseña del certificado** | La contraseña del certificado de firma. Solo se guarda en memoria, nunca en un log. | Opcional (por defecto: vacía) | La contraseña del certificado. | Una contraseña incorrecta: el certificado no se puede abrir y se muestra un error. |
+| **Iniciar revisión** | Inicia la revisión con los ajustes mostrados; quedan bloqueados mientras corre. | Botón | Haga clic (activo cuando hay evidencia o una carpeta del caso). | - |
+| **Cancelar** | Se detiene tras el archivo en lectura; se escriben informes parciales y la cancelación queda en el log de auditoría. | Botón | Haga clic (aparece mientras corre). | - |
+| **Abrir informe** | Abre el informe de estadísticas (HTML) de la ejecución terminada. | Botón | Haga clic después de la ejecución. | - |
+| **Abrir carpeta de logs** | Abre la carpeta de logs de la ejecución. | Botón | Haga clic después de la ejecución. | - |
+
+Qué escribe y muestra:
+
+- Sin carpeta del caso: &lt;out&gt;\logs\&lt;RUN-ID&gt; (audit.jsonl, audit.log, hashes.csv, environment.json, timestamp-SEQ.tsr/.json) y &lt;out&gt;\reports\&lt;RUN-ID&gt; (statistics.json, .html y .pdf por idioma, una carpeta por elemento).
+- Con carpeta del caso: &lt;CASE&gt;\runs\rv-hashinv\&lt;RUN-ID&gt;\logs y \reports, más case.json, case-log.jsonl y evidence\registry.json/.csv en la carpeta del caso.
+- En pantalla: progreso, tiempo transcurrido y restante, conteos por gravedad, los ID de evidencia de una ejecución en un caso y las advertencias.
+- Sus elecciones se escriben en el log de auditoría de la ejecución como entradas ui_\* al iniciarla.
+
+La evidencia nunca se modifica: las herramientas Rakvor solo la leen. Cada resultado es una señal, no un veredicto: dice lo que se observó, no lo que prueba.
+<!-- help:end -->
 
 ## Tarea 1: revisar un archivo o una carpeta
 

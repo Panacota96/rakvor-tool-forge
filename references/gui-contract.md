@@ -51,6 +51,28 @@ Recorded with `at_utc` when they happen, written to the audit log as preamble en
 as `item_cancelled` + `run_cancelled` with `frontend: "gui"`. `environment.json` stores the GUI settings as its
 "command line".
 
+## In-app help ("How to use", R-045)
+
+Every screen has a **How to use** button in its top bar. It opens a panel on the current screen (other screens are
+one click away) with: what the screen is for, the steps, a field table (label as shown, meaning, Required / Optional
+with its default / Button, what to enter, what makes it invalid), what the screen writes and where, the read-only and
+signals-not-verdicts note, and the path of `docs\quick-guide*.md` in the install folder. **Close** or Escape closes
+it; opening, switching and closing are audited (`ui_help_opened`, `ui_help_screen_selected`, `ui_help_guide_opened`,
+`ui_help_closed`). Required fields end with ` *` in the form and every input shows its meaning on hover.
+
+| Part | Where | Shared? |
+| --- | --- | --- |
+| Rendering, checks, Markdown generator | `src/gui/src/help.rs` | byte-identical in every tool (copy it, never edit one copy) |
+| Registry: screens and `field(id, ui label key)` in form order | `src/gui/src/help_fields.rs` | per tool |
+| Words: `help.panel.*`, `help.<screen>.{title,purpose,steps[],outputs[]}`, `help.<screen>.field.<id>.{meaning,input,required,default,validation}` | `i18n/{en,es,fr}.json` | per tool (panel words usually copied) |
+| Form calls: `help.field_label("screen", "id")` for labels, `help.field_tip(response, "screen", "id")` on each input | `src/gui/src/app.rs` | per tool |
+| Tests: data complete in 3 languages, no orphan, registry = source = drawn widgets, quick-guide block generated | `src/gui/tests/help.rs` | per tool (crate names differ) |
+
+`required` is `yes`, `no` (then `default` is needed) or `button`; `yes` needs `validation`. The quick guides hold a
+block between `<!-- help:begin ... -->` and `<!-- help:end -->` regenerated with
+`RAKVOR_BLESS_DOCS=1 cargo test -p <tool>-gui --test help`. `validate_project.py` fails a Rust project whose registry
+exists but whose help is incomplete or orphaned (a warning while the module is missing).
+
 ## Brand
 
 Dark theme from the Rakvor palette (`#0D1117` background, `#1A1F26` panels, `#2A5CFF`→`#6B00FF` accents, `#00E5FF`

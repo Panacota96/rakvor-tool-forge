@@ -150,8 +150,9 @@ event API; merge both, then rerun the tests.
   NOTES, domain options with Default/Example, regenerate `docs/usage-cli.md`. If the main verb changes, update
   `.forge.json` `run_command`.
 - **GUI** (`craft.md` §5 + `references/gui-contract.md`): domain settings in `state` (audited `ui_*` actions with
-  `at_utc`) and in the window, every new label in the i18n `ui` section for en/es/fr (identical key sets);
-  screenshot of a finished sample run to `docs/images/gui-main.png`.
+  `at_utc`) and in the window, every new label in the i18n `ui` section for en/es/fr (identical key sets); every new
+  input registered in `src/gui/src/help_fields.rs` with its `help.*` words in en/es/fr (gui-contract.md, "In-app
+  help"); screenshot of a finished sample run to `docs/images/gui-main.png`.
 
 ## Phase 6 — Docs agent
 

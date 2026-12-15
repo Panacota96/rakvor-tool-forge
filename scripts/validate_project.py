@@ -118,6 +118,98 @@ def read(p: Path) -> str:
         return ""
 
 
+# ---------------------------------------------------------------- in-app help (R-045)
+
+HELP_PANEL_KEYS = ("open", "open_tip", "title", "close", "screens", "purpose", "steps", "fields", "required_note",
+                   "col_field", "col_meaning", "col_required", "col_input", "col_validation", "yes", "no", "button",
+                   "default", "outputs", "read_only", "guide", "guide_file", "guide_open", "guide_missing", "escape")
+HELP_REGISTRY = "src/gui/src/help_fields.rs"
+HELP_MODULE = "src/gui/src/help.rs"
+
+
+def help_registry(text: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The screens of src/gui/src/help_fields.rs: [(screen id, [(field id, ui label key), ...]), ...]."""
+    screens = []
+    for chunk in re.split(r"\bScreen\s*\{", text)[1:]:
+        sid = re.search(r'id:\s*"([^"]+)"', chunk)
+        if sid:
+            screens.append((sid.group(1), re.findall(r'\bfield\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*,?\s*\)', chunk)))
+    return screens
+
+
+def help_source_fields(src: str, calls: tuple[str, ...] = (".field_tip(", ".field_label(")) -> list[tuple[str, str]]:
+    """(screen, id) of every `.field_tip(.., "screen", "id")` / `.field_label("screen", "id")` call (as help.rs)."""
+    s = re.sub(r"\s+", "", src)
+    out = []
+    for call in calls:
+        for m in re.finditer(re.escape(call), s):
+            rest, depth, end = s[m.end():], 0, None
+            for j, c in enumerate(rest):
+                if c == "(":
+                    depth += 1
+                elif c == ")":
+                    if depth == 0:
+                        end = j
+                        break
+                    depth -= 1
+            lits = rest[:end].split('"')[1::2]
+            if len(lits) >= 2:
+                out.append((lits[-2], lits[-1]))
+    return out
+
+
+def help_problems(root: Path, cats: dict) -> list[str]:
+    """What help::problems and help::source_problems check, for a project that may not run its own tests: every
+    registered field has meaning, input and a required flag (yes/no/button, equal in every language; a default when
+    optional, a validation when required) in en, es and fr, every screen its title, purpose, steps and outputs, no
+    help entry is orphaned, and the registry matches the field_tip / field_label calls of the GUI source."""
+    screens = help_registry(read(root / HELP_REGISTRY))
+    out = [] if screens else [f"{HELP_REGISTRY}: no Screen {{ id, fields }} found"]
+    nonempty = lambda v: isinstance(v, str) and v.strip() != ""  # noqa: E731
+    for lang in ("en", "es", "fr"):
+        cat = cats.get(lang, {})
+        help_ = cat.get("help", {})
+        out += [f"{lang}: help.panel.{k} missing" for k in HELP_PANEL_KEYS if not nonempty(help_.get("panel", {}).get(k))]
+        for sid, fields in screens:
+            h = help_.get(sid, {})
+            out += [f"{lang}: help.{sid}.{k} missing" for k in ("title", "purpose") if not nonempty(h.get(k))]
+            for k in ("steps", "outputs"):
+                v = h.get(k)
+                ref = cats.get("en", {}).get("help", {}).get(sid, {}).get(k)
+                if not (isinstance(v, list) and v and all(nonempty(x) for x in v)):
+                    out.append(f"{lang}: help.{sid}.{k} must be a list of texts")
+                elif isinstance(ref, list) and len(ref) != len(v):
+                    out.append(f"{lang}: help.{sid}.{k} has {len(v)} items, en has {len(ref)}")
+            for fid, label in fields:
+                e = h.get("field", {}).get(fid, {})
+                at = f"{lang}: help.{sid}.field.{fid}"
+                out += [f"{at}.{k} missing" for k in ("meaning", "input") if not nonempty(e.get(k))]
+                req = e.get("required")
+                en_req = cats.get("en", {}).get("help", {}).get(sid, {}).get("field", {}).get(fid, {}).get("required")
+                if req not in ("yes", "no", "button"):
+                    out.append(f"{at}.required must be yes, no or button")
+                elif req != en_req:
+                    out.append(f"{at}.required differs from en")
+                if req == "no" and not nonempty(e.get("default")):
+                    out.append(f"{at}.default missing (optional field)")
+                if req == "yes" and not nonempty(e.get("validation")):
+                    out.append(f"{at}.validation missing (required field)")
+                if not nonempty(cat.get("ui", {}).get(label)):
+                    out.append(f"{at}: label ui.{label} missing")
+            out += [f"{lang}: help.{sid}.field.{fid} is orphaned" for fid in h.get("field", {})
+                    if fid not in {f for f, _ in fields}]
+        out += [f"{lang}: help.{k} is orphaned (not a registered screen)" for k in help_
+                if k != "panel" and k not in {s for s, _ in screens}]
+    gui = [p for p in sorted((root / "src/gui/src").rglob("*.rs")) if p.name not in ("help.rs", "help_fields.rs")]
+    src = "\n".join(read(p) for p in gui)
+    registered = {(s, f) for s, fields in screens for f, _ in fields}
+    out += [f"GUI uses help field {s}.{f}, not in {HELP_REGISTRY}" for s, f in help_source_fields(src)
+            if (s, f) not in registered]
+    tips = set(help_source_fields(src, (".field_tip(",)))
+    out += [f"{s}.{f} is registered but no input is drawn with field_tip" for s, f in sorted(registered - tips)]
+    return out
+
+
 # ---------------------------------------------------------------- static checks
 
 def static_checks(root: Path, r: Report) -> dict:
@@ -225,6 +317,17 @@ def static_checks(root: Path, r: Report) -> dict:
         missing_case = [c for c in CASE_FINDINGS if c not in cats["en"].get("findings", {})]
         r.add("case-folder findings are worded (EVIDENCE_HASH_MISMATCH_WITH_CASE, EVIDENCE_NOT_IN_CASE_REGISTRY)",
               not missing_case, ", ".join(missing_case))
+
+    # In-app "How to use" help (R-045): a warning until the rollout gives every Rust tool help.rs and its registry;
+    # once a project has the registry, every GUI field must have its help in the three languages.
+    if profile == "rust":
+        has_help = (root / HELP_REGISTRY).is_file() and (root / HELP_MODULE).is_file()
+        r.warn("in-app How to use help (src/gui/src/help.rs, help_fields.rs, i18n help.*)", has_help,
+               "" if has_help else f"missing {HELP_MODULE} or {HELP_REGISTRY}")
+        if has_help:
+            problems = help_problems(root, cats if ok_langs else {})
+            r.add("in-app help: every GUI field has meaning, input and required in en, es, fr; registry matches the GUI;"
+                  " no orphan entry", not problems, "; ".join(problems[:8]) + (f" (+{len(problems) - 8})" if len(problems) > 8 else ""))
 
     # Case role: one constant in the code + "case_role" in .forge.json (the scaffold flips both)
     code_role = case_role_in_code(root, profile)
