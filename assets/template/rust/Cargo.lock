@@ -3505,6 +3505,7 @@ dependencies = [
  "rfd",
  "rv-hashinv-core",
  "serde_json",
+ "tempfile",
  "winresource",
 ]
 
