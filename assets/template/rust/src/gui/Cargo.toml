@@ -28,3 +28,7 @@ rfd.workspace = true
 # Icon + version details in the Windows .exe (build.rs; does nothing on other platforms).
 [build-dependencies]
 winresource = "0.1"
+
+# Test-only: help.rs tests build temporary install folders.
+[dev-dependencies]
+tempfile.workspace = true
