@@ -5,7 +5,8 @@ Run before packaging the skill: skill uploads accept at most 200 files and no ne
 is a complete project of ~90 files. scaffold.py unpacks the text file on demand when assets/template/<profile>/ is
 absent (as in an installed skill).
 
-Usage: python scripts/pack_templates.py [--stage DIR]
+Usage: python scripts/pack_templates.py [--check | --stage DIR]
+  --check      write nothing; exit 1 when a bundle does not hold exactly the files of its template (used by CI)
   --stage DIR  also copy the skill to DIR/<skill-name>/ without the unpacked templates, ready for package_skill.py
 """
 
@@ -52,10 +53,13 @@ def checkout_eol(profile_dir: Path) -> dict[str, bytes]:
     return eol
 
 
-def pack(profile_dir: Path) -> Path:
+def bundle_path(profile_dir: Path) -> Path:
+    return HERE / "assets" / f"template-{profile_dir.name}.tar.gz.b64"
+
+
+def tar_bytes(profile_dir: Path) -> bytes:
     buf = io.BytesIO()
-    # mtime=0 in the gzip header too, so packing twice gives the same bytes.
-    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz, tarfile.open(fileobj=gz, mode="w") as tar:
+    with tarfile.open(fileobj=buf, mode="w") as tar:
         eol = checkout_eol(profile_dir)
         for rel, mode in sorted(tracked_files(profile_dir).items()):
             data = (profile_dir / rel).read_bytes()
@@ -65,26 +69,71 @@ def pack(profile_dir: Path) -> Path:
             info.size, info.mode = len(data), mode
             info.mtime, info.uid, info.gid, info.uname, info.gname = 0, 0, 0, "", ""
             tar.addfile(info, io.BytesIO(data))
-    out = HERE / "assets" / f"template-{profile_dir.name}.tar.gz.b64"
+    return buf.getvalue()
+
+
+def read_bundle(data: bytes) -> dict[str, tuple[int, bytes]]:
+    """Path -> (mode, content) of each file in a tar."""
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
+        return {m.name: (m.mode, tar.extractfile(m).read()) for m in tar.getmembers() if m.isfile()}
+
+
+def differences(profile_dir: Path, bundle: Path) -> list[str]:
+    """What differs between a template and its bundle; empty when they match.
+
+    Compares the files, not the compressed bytes: zlib builds (and zlib-ng in newer Pythons) compress differently."""
+    if not bundle.is_file():
+        return [f"{bundle.name} is missing"]
+    want = read_bundle(tar_bytes(profile_dir))
+    have = read_bundle(gzip.decompress(base64.b64decode(bundle.read_text(encoding="ascii"))))
+    out = [f"{p}: not in the bundle" for p in want.keys() - have.keys()]
+    out += [f"{p}: only in the bundle" for p in have.keys() - want.keys()]
+    out += [f"{p}: {'content' if want[p][1] != have[p][1] else 'mode'} differs"
+            for p in want.keys() & have.keys() if want[p] != have[p]]
+    return sorted(out)
+
+
+def pack(profile_dir: Path) -> Path:
+    buf = io.BytesIO()
+    # mtime=0 in the gzip header too, so packing twice gives the same bytes.
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as gz:
+        gz.write(tar_bytes(profile_dir))
+    out = bundle_path(profile_dir)
     out.write_text("\n".join(textwrap.wrap(base64.b64encode(buf.getvalue()).decode(), 76)) + "\n",
                    encoding="ascii", newline="\n")
     return out
 
 
-def main() -> None:
+def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", type=Path)
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("--check", action="store_true")
+    group.add_argument("--stage", type=Path)
     a = ap.parse_args()
-    for d in sorted((HERE / "assets" / "template").iterdir()):
-        if d.is_dir():
-            print(f"packed {pack(d).name}")
+    profiles = [d for d in sorted((HERE / "assets" / "template").iterdir()) if d.is_dir()]
+    if a.check:
+        stale = 0
+        for d in profiles:
+            diffs = differences(d, bundle_path(d))
+            stale += bool(diffs)
+            print(f"{bundle_path(d).name}: {'STALE' if diffs else 'ok'}")
+            for line in diffs[:20]:
+                print(f"  {line}")
+            if len(diffs) > 20:
+                print(f"  ... (+{len(diffs) - 20})")
+        if stale:
+            print("run: python scripts/pack_templates.py, then commit the bundles")
+        return 1 if stale else 0
+    for d in profiles:
+        print(f"packed {pack(d).name}")
     if a.stage:
         dest = a.stage / HERE.name
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(HERE, dest, ignore=shutil.ignore_patterns("__pycache__", "template"))
         n = sum(1 for p in dest.rglob("*") if p.is_file())
         print(f"staged {dest} ({n} files)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
