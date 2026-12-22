@@ -20,6 +20,12 @@ flowchart LR
 
 - `permissions: contents: read` at top level; jobs get more only when needed.
 - `concurrency` cancels superseded runs.
+- Actions are pinned by commit with the version in a comment (`uses: owner/action@<sha> # vX.Y.Z`): a tag can be moved
+  to other code. `.github/dependabot.yml` proposes updates weekly; the validator warns about a floating tag.
+  Downloaded tools (actionlint) have a fixed version and a SHA-256 check; never pipe a download into a shell.
+- Every checkout sets `persist-credentials: false`; a step that needs the token gets it through its own `env`.
+- `advisories.yml` runs the advisory check daily on `main`, so a new advisory shows there before it blocks a PR.
+  GitHub disables schedules in public repositories after 60 days without activity.
 - Lockfiles enforced: `cargo … --locked`, `uv sync --locked`.
 - Toolchains pinned: Rust workflows run `rustup toolchain install` (reads `rust-toolchain.toml`; never
   `dtolnay/rust-toolchain@stable`), and a test fails if a workflow uses a floating `stable`. Python: the release and
@@ -42,7 +48,9 @@ flowchart LR
 2. `windows` job when a release is created **or** on `workflow_dispatch` (test packaging without a tag):
    build → verify (`self-test`, `examples/sample/run.ps1`) → portable zip → Inno Setup (`ISCC.exe` is preinstalled)
    → SBOM (`cargo cyclonedx` / `cyclonedx-py` from `uv export`) → `SHA256SUMS` → `actions/attest-build-provenance`
-   (`id-token: write`, `attestations: write`) → upload artifact → `gh release upload` when tagged.
+   (`id-token: write`, `attestations: write`) → upload artifact → `gh release upload` when tagged. The attestation is
+   skipped in a private repository, where GitHub offers it only on Enterprise Cloud: such a release has `SHA256SUMS`
+   and the code signature, but no provenance, and `gh attestation verify` finds nothing. Say so in the handoff.
 
 Verified on GitHub-hosted runners with both templates (October 2026): Rust — CI green on ubuntu + windows, release job
 green on `windows-latest` (build ≈5 min, SBOM ≈2 min); Python — CI green on ubuntu 3.11/3.13 + windows 3.13, Nuitka

@@ -117,10 +117,38 @@ def test_gui_help_is_checked_rust() -> None:
         assert any("main.new_field" in c["detail"] for c in failed(project)), failed(project)
 
 
+def check_pinned_actions(profile: str) -> None:
+    """A scaffolded tool has every action pinned by commit; the validator names one that goes back to a tag."""
+    sys.path.insert(0, str(SCAFFOLD.parent))
+    import validate_project as vp
+
+    def warned(project: Path) -> list[str]:
+        r = vp.Report()
+        vp.static_checks(project, r)
+        return [w["detail"] for w in r.warnings if w["name"].startswith("workflow actions are pinned")]
+
+    with tempfile.TemporaryDirectory(prefix="forge-scaffold-test-") as tmp:
+        project = scaffold(profile, Path(tmp))
+        assert not warned(project), warned(project)
+        wf = project / ".github/workflows/advisories.yml"
+        wf.write_text(wf.read_text(encoding="utf-8") + "      - uses: example/action@v1\n", encoding="utf-8")
+        assert warned(project) == ["example/action@v1"], warned(project)
+
+
+def test_pinned_actions_python() -> None:
+    check_pinned_actions("python")
+
+
+def test_pinned_actions_rust() -> None:
+    check_pinned_actions("rust")
+
+
 if __name__ == "__main__":
     test_repo_url_reaches_licence_files_python()
     test_repo_url_reaches_licence_files_rust()
     test_community_files_python()
     test_community_files_rust()
     test_gui_help_is_checked_rust()
+    test_pinned_actions_python()
+    test_pinned_actions_rust()
     print("ok")

@@ -1,0 +1,26 @@
+name: Advisories
+
+# A new advisory or a yanked dependency turns this run red on main the day it is published, instead of blocking the
+# next pull request.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      # Keep the exceptions (--ignore-vuln) the same as in ci.yml.
+      - name: Dependency advisories (pip-audit against uv.lock)
+        run: |
+          uv export --locked --format requirements-txt --all-extras --all-groups --no-emit-project --quiet > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit==2.10.1 --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt" --progress-spinner off

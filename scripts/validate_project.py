@@ -274,6 +274,9 @@ def static_checks(root: Path, r: Report) -> dict:
     r.add("release publishes SHA256SUMS, SBOM and provenance",
           "SHA256SUMS" in rel and "sbom" in rel.lower() and "attest-build-provenance" in rel)
     rel_all = "".join(read(p) for p in (root / ".github" / "workflows").glob("*.yml"))
+    # A tag can be moved to other code; a commit cannot. Warning only until every tool repo is pinned (R-019).
+    floating = sorted(set(re.findall(r"uses:\s*((?!\./)[^\s@]+@(?![0-9a-f]{40}\b)\S+)", rel_all)))
+    r.warn("workflow actions are pinned by commit", not floating, ", ".join(floating))
     rp = read(root / "release-please-config.json")
     if (root / "Cargo.toml").is_file():
         lib = "".join(read(p) for p in root.rglob("src/core/src/lib.rs"))
