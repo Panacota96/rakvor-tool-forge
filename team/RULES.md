@@ -36,6 +36,17 @@ that task.
    - End every PR body with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 10. **Stay in your lane.** Read-only agents do not edit files, except to write their findings report. The paths
     they may write to are named in their task.
+11. **ECC checks on Rust changes.** They come from the ECC plugin for Claude Code and run before the two approvals.
+    - `ecc:rust-reviewer` and `ecc:silent-failure-hunter`: always. `ecc:pr-test-analyzer`: when behaviour or tests
+      change. Skip all three on a PR that changes only text, translations or docs.
+    - Once per PR. Again only after a Critical or High finding is fixed.
+    - Read only. The prompt must say so, and must say not to run cargo: the stock `ecc:rust-reviewer` runs
+      check, clippy, fmt and test, which CI and the local checks already cover. The prompt is in the forge,
+      `references/craft.md` §8.
+    - They know nothing about forensics. `rv-auditor` and `rv-code-reviewer` still decide on evidence integrity.
+    - A Critical or High finding that the PR introduces blocks the merge. An older problem gets its own item.
+    - ECC not installed, or its quota spent: record the check as **not done** and leave the PR open. Never report
+      it as passed, and never replace it silently with another agent.
 
 ## Environment (Windows, this PC)
 

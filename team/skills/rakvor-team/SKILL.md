@@ -19,7 +19,10 @@ Read first, every cycle:
   - the PR is not a release PR (title `chore(main): release`) and not in the roadmap repo;
   - every required CI check is green;
   - `rv-code-reviewer` and `rv-auditor` both returned `APPROVE` on the current head commit;
-  - the Codex review has no open findings on that commit.
+  - the Codex review has no open findings on that commit;
+  - for a PR that changes Rust code, the ECC checks (RULES.md §11) ran on it, and no Critical or High finding that
+    the PR introduces is open;
+  - no review thread is open.
 
   Merge with `gh pr merge <n> -R Panacota96/<repo> --squash --delete-branch=false`.
 - **Release, tag, signing, legal sign-off, anything in "Owner only":** never. Mark the item `parked` with gate
@@ -34,6 +37,8 @@ Read first, every cycle:
    1. A team PR is open:
       - red CI or `REQUEST_CHANGES`: send it back to `rv-implementer` with the findings. Do this at most twice
         per item, then park the item;
+      - changes Rust code and has no ECC checks yet: run them first (RULES.md §11), in parallel. Verify each finding
+        in the code, then send the confirmed Critical and High ones to `rv-implementer`;
       - green and missing an approval: dispatch `rv-code-reviewer` and `rv-auditor` on it, in parallel;
       - green and approved: merge it.
    2. A finding is `CONFIRMED` but not yet a roadmap item: add it, with priority from its severity

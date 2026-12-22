@@ -7,7 +7,7 @@ owner gate is reached.
 ```mermaid
 flowchart TD
   O[rakvor-team skill: orchestrator] -->|next action| C{roadmap}
-  C -->|open PR| PR[rv-code-reviewer + rv-auditor]
+  C -->|open PR| EC[ECC checks: Rust changes only] --> PR[rv-code-reviewer + rv-auditor]
   C -->|todo item| IM[rv-implementer: branch + PR]
   C -->|nothing pending| RV[review rotation: doc, code, security, legal, tester, auditor]
   C -->|every 4th cycle| ID[rv-creative-researcher]
@@ -15,7 +15,8 @@ flowchart TD
   PN -->|2/3 approve, benefit > effort| IS[issue labelled proposal + roadmap item]
   PN -->|rejected| RJ[ideas/rejected with reasons]
   RV -->|findings| AU[rv-auditor confirms] --> C
-  IM --> PR
+  IM --> EC
+  EC -->|critical or high| IM
   PR -->|CI green + 2 approvals, not a release| MG[merge]
   PR -->|changes requested, max 2| IM
   C -->|release, legal, owner-only| ST[stop: summary for the owner]
@@ -33,6 +34,15 @@ flowchart TD
 | `rv-creative-researcher` | Feature research, full proposals | idea files |
 | `rv-challenger` | Devil's advocate on the idea panel | scores |
 
+Three agents of the ECC plugin also check every PR that changes Rust code. They are not installed by
+`install_team.py`; RULES.md §11 says when they run and what happens when the plugin is missing.
+
+| ECC agent | Looks for | Runs |
+| --- | --- | --- |
+| `ecc:rust-reviewer` | ownership, error handling, `unsafe`, concurrency | always |
+| `ecc:silent-failure-hunter` | swallowed errors, fallbacks that hide a failure | always |
+| `ecc:pr-test-analyzer` | changed behaviour without a test that would catch it | when behaviour or tests change |
+
 ## Install and run
 
 ```powershell
@@ -47,8 +57,8 @@ Then open a Claude Code session in `C:\Users\david\Rakvor`:
 ## What the team may and may not do
 - **May:**
   - open branches and PRs;
-  - merge a non-release PR after green CI, two approvals (`rv-code-reviewer`, `rv-auditor`) and a clean Codex
-    review;
+  - merge a non-release PR after green CI, two approvals (`rv-code-reviewer`, `rv-auditor`), a clean Codex
+    review and, for Rust changes, the ECC checks;
   - create `proposal` issues for ideas the panel accepted;
   - commit to the roadmap repo.
 - **May not:**
