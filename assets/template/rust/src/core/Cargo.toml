@@ -36,5 +36,8 @@ rsa.workspace = true
 # `oid`: RSA PKCS#1 v1.5 verification of TSA tokens needs the digest OIDs.
 sha2-legacy = { workspace = true, features = ["oid"] }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+
 [dev-dependencies]
 tempfile.workspace = true

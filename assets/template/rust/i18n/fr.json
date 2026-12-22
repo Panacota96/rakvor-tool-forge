@@ -44,6 +44,7 @@
     "page": "Page",
     "of": "sur",
     "generated_by": "Généré par",
+    "input_entries_skipped": "Attention ! Liens et fichiers spéciaux ignorés ({count}). Voir audit.jsonl.",
     "cancelled_note": "L'exécution a été annulée par l'utilisateur ; seuls les éléments traités avant l'annulation sont rapportés.",
     "none": "Aucun",
     "unknown": "inconnu",
@@ -208,6 +209,7 @@
     "sign_pass": "Mot de passe du certificat",
     "start": "Lancer l'analyse",
     "cancel": "Annuler",
+    "drop_ignored_running": "Dépôt ignoré : une exécution est en cours.",
     "cancelling": "Annulation : fin du fichier en cours, puis écriture des rapports partiels…",
     "files": "fichiers",
     "elapsed": "Temps écoulé",
@@ -220,6 +222,7 @@
     "findings": "constatations",
     "open_report": "Ouvrir le rapport",
     "open_logs": "Ouvrir le dossier des journaux",
+    "worker_interrupted": "Le traitement s’est arrêté de manière inattendue. Le dossier d’exécution est incomplet.",
     "warnings": "Avertissements",
     "lang_all": "Les trois (EN + ES + FR)",
     "case_dir": "Dossier de l'affaire",
@@ -253,6 +256,7 @@
       "guide": "Guide complet (français)",
       "guide_file": "quick-guide.fr.md",
       "guide_open": "Ouvrir le guide",
+      "guide_launch_failed": "Impossible de lancer le lecteur du guide.",
       "guide_missing": "Introuvable à côté de ce programme (copie portable ou version de développement) : voir docs/quick-guide.fr.md dans le zip de la version ou le dépôt.",
       "escape": "La touche Échap ferme aussi ce panneau."
     },
@@ -348,7 +352,7 @@
           "validation": "Autorité injoignable : l'exécution continue et un avertissement signale l'horodatage manquant (ajoutez-le plus tard avec la commande timestamp)."
         },
         "sign_cert": {
-          "meaning": "Votre certificat PKCS#12 (.p12 ou .pfx) : chaque rapport PDF est signé avec.",
+          "meaning": "Votre certificat PKCS#12 (.p12 ou .pfx) : chaque rapport PDF est signé avec. Le fichier doit contenir une clé privée RSA.",
           "input": "Un chemin de fichier ou Parcourir... ; laissez vide pour des PDF non signés.",
           "required": "no",
           "default": "vide (PDF non signés)",
