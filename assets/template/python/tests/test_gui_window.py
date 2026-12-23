@@ -74,6 +74,10 @@ def test_window_case_folder_locks_output_and_lists_evidence_ids(qapp, tmp_path, 
     assert w.evidence_list.isVisible() and w.evidence_list.count() == 4  # heading + 3 items
     assert w.evidence_list.item(1).text().startswith("E0001")
     assert (tmp_path / "CASE-W" / "evidence" / "registry.json").is_file()
+    w.statusBar().showMessage("about the previous case")
+    w.case_edit.setText("CASE-X")
+    assert not w.btn_report.isVisible() and not w.evidence_list.isVisible() and not w.result.text()
+    assert not w.statusBar().currentMessage()
     w.close()
     QCoreApplication.processEvents()
 
