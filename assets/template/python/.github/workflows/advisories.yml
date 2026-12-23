@@ -1,7 +1,7 @@
 name: Advisories
 
-# A new advisory or a yanked dependency turns this run red on main the day it is published, instead of blocking the
-# next pull request.
+# A new advisory turns this run red on main the day it is published, instead of blocking the next pull request.
+# pip-audit does not report yanked releases.
 on:
   schedule:
     - cron: "17 5 * * *"

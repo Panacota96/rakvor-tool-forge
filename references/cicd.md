@@ -50,7 +50,7 @@ flowchart LR
    → SBOM (`cargo cyclonedx` / `cyclonedx-py` from `uv export`) → `SHA256SUMS` → `actions/attest-build-provenance`
    (`id-token: write`, `attestations: write`) → upload artifact → `gh release upload` when tagged. The attestation is
    skipped in a private repository, where GitHub offers it only on Enterprise Cloud: such a release has `SHA256SUMS`
-   and the code signature, but no provenance, and `gh attestation verify` finds nothing. Say so in the handoff.
+   and, when the signing secret exists, a code signature, but no provenance, and `gh attestation verify` finds nothing. Say so in the handoff.
 
 Verified on GitHub-hosted runners with both templates (October 2026): Rust — CI green on ubuntu + windows, release job
 green on `windows-latest` (build ≈5 min, SBOM ≈2 min); Python — CI green on ubuntu 3.11/3.13 + windows 3.13, Nuitka

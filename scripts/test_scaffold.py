@@ -131,8 +131,13 @@ def check_pinned_actions(profile: str) -> None:
         project = scaffold(profile, Path(tmp))
         assert not warned(project), warned(project)
         wf = project / ".github/workflows/advisories.yml"
-        wf.write_text(wf.read_text(encoding="utf-8") + "      - uses: example/action@v1\n", encoding="utf-8")
-        assert warned(project) == ["example/action@v1"], warned(project)
+        fine = ["example/action@" + "a" * 40 + " # v1", '"./local@v1"', "docker://alpine@sha256:" + "b" * 64]
+        original = wf.read_text(encoding="utf-8")
+        wf.write_text(original + "      # - uses: old/action@v1\n" + "".join(f"      - uses: {u}\n" for u in fine), encoding="utf-8")
+        assert not warned(project), warned(project)
+        bad = ["docker://alpine:3", "example/action@" + "a" * 40 + "-dev", "example/action@v1", "example/none"]
+        wf.with_name("deploy.yaml").write_text("".join(f"      - uses: {u}\n" for u in bad), encoding="utf-8")
+        assert warned(project) == [", ".join(bad)], warned(project)
 
 
 def test_pinned_actions_python() -> None:
