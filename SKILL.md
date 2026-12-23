@@ -186,7 +186,14 @@ python <forge>/scripts/validate_project.py <project> --run --tests     # must ex
 actionlint .github/workflows/*.yml                                     # with shellcheck on PATH
 ```
 
-If a GitHub repo was approved: push, watch `ci.yml`, then run `release.yml` with `workflow_dispatch` and confirm on
+Then have the domain code reviewed by agents that did not write it: `craft.md` §8, over the diff since the scaffold
+commit. With the ECC plugin installed, spawn `ecc:silent-failure-hunter` and `ecc:pr-test-analyzer`, plus
+`ecc:rust-reviewer` (profile A) or `ecc:python-reviewer` (profile B), in the same turn. A forensic tool that hides a
+read error reports a clean result for evidence it never read, and no validator check sees that. Check each finding in
+the code, fix the confirmed Critical and High ones with a regression test, and rerun the validator. Without ECC, give
+the same prompt to general sub-agents and say so in the handoff; if no review ran, the handoff lists it as not done.
+
+Publish only after that review is settled. If a GitHub repo was approved: push, watch `ci.yml`, then run `release.yml` with `workflow_dispatch` and confirm on
 `windows-latest`: build, self-test + sample run, portable zip, installer, SBOM, SHA256SUMS, attestation. Tell the
 user about the one-time setting "Allow GitHub Actions to create and approve pull requests" for release-please.
 Creating repos and pushing need the user's explicit approval; never push to a repo they did not name.
@@ -195,7 +202,7 @@ Creating repos and pushing need the user's explicit approval; never push to a re
 
 Reply briefly: what the tool does, the profile and why (one line from the ADR), validator result, CI/release run
 links, how to run it (CLI one-liner + GUI), what is **not** verified (e.g. Windows 10 manual check, code signing
-without a real certificate, real-TSA timestamps if only the local test TSA ran, the placeholder logo),
+without a real certificate, the independent review if it did not run, real-TSA timestamps if only the local test TSA ran, the placeholder logo),
 and one next step. Do not paste file contents.
 
 ## Pitfalls (each one happened while building the reference tools)
@@ -261,7 +268,7 @@ and one next step. Do not paste file contents.
 
 | File | Read when |
 | --- | --- |
-| `references/craft.md` | writing any sub-agent prompt (phases 1, 4–7) |
+| `references/craft.md` | writing any sub-agent prompt (phases 1, 4–7), and the independent review (§8) |
 | `references/language-council.md` | phase 1: criteria, baseline scores, presets, decision rules |
 | `references/stack-rust.md` / `stack-python.md` / `stack-hybrid.md` | after phase 1, for the chosen profile |
 | `references/cli-contract.md` | CLI agent; any change to options, exit codes, events |
