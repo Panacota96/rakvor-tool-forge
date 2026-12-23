@@ -669,7 +669,8 @@ def update_check_cmd(ctx, as_json: bool) -> None:
 @cli.command("docs-cli", hidden=True)
 def docs_cli() -> None:
     """Print the full help of every command as Markdown (generates docs/usage-cli.md)."""
-    click.echo(docs_markdown(), nl=False)
+    # UTF-8 bytes: a redirected stdout uses the ANSI code page on Windows, which would corrupt docs/usage-cli.md.
+    click.echo(docs_markdown().encode("utf-8"), nl=False)
 
 
 def docs_markdown() -> str:
