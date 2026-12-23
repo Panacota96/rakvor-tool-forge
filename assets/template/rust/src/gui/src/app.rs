@@ -178,7 +178,11 @@ impl HashInvApp {
         }
         self.closing = false;
         self.notice = None;
-        if !self.run_error && !matches!(self.state.phase, Phase::Failed(_)) {
+        if self.run_error || matches!(self.state.phase, Phase::Failed(_)) {
+            // It may have been closed from the taskbar while minimized.
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        } else {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
@@ -1088,20 +1092,20 @@ mod tests {
         app
     }
 
-    /// One pass of the window as eframe runs it: only the logic while minimized. Returns (stay open, close).
-    fn pass(
+    /// One pass of the window as eframe runs it (only the logic while minimized) and what it asked eframe to do.
+    fn commands(
         app: &mut HashInvApp,
         ctx: &egui::Context,
         close: bool,
         minimized: bool,
-    ) -> (bool, bool) {
+    ) -> Vec<egui::ViewportCommand> {
         let mut frame = eframe::Frame::_new_kittest();
         let mut raw = egui::RawInput::default();
         if close {
             let root = raw.viewports.entry(egui::ViewportId::ROOT).or_default();
             root.events.push(egui::ViewportEvent::Close);
         }
-        let commands = if minimized {
+        if minimized {
             let mut out = ctx.run_logic(&raw, |ctx| eframe::App::logic(app, ctx, &mut frame));
             out.viewport_commands.remove(&egui::ViewportId::ROOT)
         } else {
@@ -1114,7 +1118,17 @@ mod tests {
                 .remove(&egui::ViewportId::ROOT)
                 .map(|v| v.commands)
         }
-        .unwrap_or_default();
+        .unwrap_or_default()
+    }
+
+    /// The same, as (stay open, close).
+    fn pass(
+        app: &mut HashInvApp,
+        ctx: &egui::Context,
+        close: bool,
+        minimized: bool,
+    ) -> (bool, bool) {
+        let commands = commands(app, ctx, close, minimized);
         (
             commands.contains(&egui::ViewportCommand::CancelClose),
             commands.contains(&egui::ViewportCommand::Close),
@@ -1165,10 +1179,9 @@ mod tests {
         }
         for problem in [Problem::Failed, Problem::Panicked, Problem::CaseLog] {
             let ctx = egui::Context::default();
-            let mut app = app_running(move |cancel, tx| {
-                while !cancel.load(Ordering::SeqCst) {
-                    std::thread::sleep(Duration::from_millis(1));
-                }
+            let (finish, wait) = channel::<()>();
+            let mut app = app_running(move |_, tx| {
+                wait.recv_timeout(Duration::from_secs(20)).unwrap();
                 assert!(problem != Problem::Panicked, "expected by this test");
                 let result = if problem == Problem::CaseLog {
                     tx.send(Msg::Event(Event::Error {
@@ -1183,8 +1196,12 @@ mod tests {
                 tx.send(Msg::Done(result)).unwrap();
             });
             assert_eq!(pass(&mut app, &ctx, true, false), (true, false));
+            finish.send(()).unwrap();
             wait_for_worker(&app);
-            assert_eq!(pass(&mut app, &ctx, false, false), (false, false));
+            // Closed from the taskbar while minimized: the window comes back to show the problem.
+            let asked = commands(&mut app, &ctx, false, true);
+            assert!(asked.contains(&egui::ViewportCommand::Minimized(false)));
+            assert!(!asked.contains(&egui::ViewportCommand::Close));
             assert_eq!(app.notice, None);
             match problem {
                 Problem::Failed => assert_eq!(app.state.phase, Phase::Failed("disk full".into())),
