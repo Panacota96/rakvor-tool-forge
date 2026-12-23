@@ -58,8 +58,9 @@ addopts = "-q"
 [tool.ruff]
 line-length = 150
 src = ["src", "tests"]
-# Shared with the Rust profile byte for byte (generator of the TSA chain fixtures): not reformatted here.
-extend-exclude = ["tests/fixtures"]
+# Shared byte for byte with the Rust profile (generator of the TSA chain fixtures) and with every Rakvor tool (the
+# independent verifier): not linted or reformatted here.
+extend-exclude = ["tests/fixtures", "tests/verify_chain.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S"]
@@ -67,5 +68,3 @@ ignore = ["S101", "S603", "S607", "S404"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S106", "S105"]
-# Shared byte for byte by every Rakvor tool (the independent verifier): its closures are called inside the loop.
-"tests/verify_chain.py" = ["B023"]
