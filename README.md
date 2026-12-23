@@ -42,6 +42,7 @@ flowchart LR
 | v1.5.0 | `84748c6505f40a60bbf570bebd292dc36efff496` (validator `input_mode: collection` for live-response tools such as RV Triage: `--source`, package checked against `expected_hashes.csv`, no case folder) |
 | v1.6.0 | `3d5284be2a523bad2ef4498cce6647b8388139f9` (Rust template off chrono: shared time.rs with an exact UTC formatter and chrono's RFC 3339 grammar, golden-tested; deny.toml drops RUSTSEC-2026-0555) |
 | v1.7.0 | `ba7de0aecd20218794330ed327096d30cc75a2e4` (release check in both templates: shared update.rs / core/update.py, `update-check`, the GUI start-up banner; the validator checks the command and its off switch) |
+| v1.8.0 | `8989610e1a887e346d351eaf1c5aef4c920e142f` (PolyForm Noncommercial licence; both templates: closing the window during a run ends the audit log, a finished run never shows under another case, actions pinned by commit, daily advisory check, no attestation step in private repositories, stricter timestamp checks; Rust template: skipped links and dead workers reported, in-app help, quick guide and ES/FR user docs; ECC review in phase 7 and for the team; the forge's own CI) |
 
 ```bash
 git init -q <tmp>/forge && git -C <tmp>/forge fetch -q --depth 1 https://github.com/Panacota96/rakvor-tool-forge <commit>
