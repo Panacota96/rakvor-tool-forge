@@ -23,6 +23,7 @@ import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
+PROFILES = ("python", "rust")
 
 
 def tracked_files(profile_dir: Path) -> dict[str, int]:
@@ -48,7 +49,8 @@ def checkout_eol(profile_dir: Path) -> dict[str, bytes]:
     eol = {}
     for entry in filter(None, out.decode("utf-8").split("\0")):
         meta, path = entry.split("\t", 1)
-        if meta.split()[0] == "i/lf":
+        # -text files (sample evidence) are packed byte for byte, as git keeps them.
+        if meta.split()[0] == "i/lf" and "attr/-text" not in meta:
             eol[path] = b"\r\n" if "eol=crlf" in meta else b"\n"
     return eol
 
@@ -73,9 +75,17 @@ def tar_bytes(profile_dir: Path) -> bytes:
 
 
 def read_bundle(data: bytes) -> dict[str, tuple[int, bytes]]:
-    """Path -> (mode, content) of each file in a tar."""
+    """Path -> (mode, content) of each file in a tar. pack() writes only plain files, each once: refuse the rest,
+    because scaffold.py would extract it."""
+    files = {}
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as tar:
-        return {m.name: (m.mode, tar.extractfile(m).read()) for m in tar.getmembers() if m.isfile()}
+        for m in tar.getmembers():
+            if not m.isreg():
+                raise ValueError(f"{m.name}: not a plain file")
+            if m.name in files:
+                raise ValueError(f"{m.name}: in the bundle twice")
+            files[m.name] = (m.mode, tar.extractfile(m).read())
+    return files
 
 
 def differences(profile_dir: Path, bundle: Path) -> list[str]:
@@ -85,7 +95,10 @@ def differences(profile_dir: Path, bundle: Path) -> list[str]:
     if not bundle.is_file():
         return [f"{bundle.name} is missing"]
     want = read_bundle(tar_bytes(profile_dir))
-    have = read_bundle(gzip.decompress(base64.b64decode(bundle.read_text(encoding="ascii"))))
+    try:
+        have = read_bundle(gzip.decompress(base64.b64decode(bundle.read_text(encoding="ascii"))))
+    except (ValueError, OSError, EOFError, tarfile.TarError) as e:
+        return [f"{bundle.name} is not a usable bundle: {e}"]
     out = [f"{p}: not in the bundle" for p in want.keys() - have.keys()]
     out += [f"{p}: only in the bundle" for p in have.keys() - want.keys()]
     out += [f"{p}: {'content' if want[p][1] != have[p][1] else 'mode'} differs"
@@ -113,6 +126,12 @@ def main() -> int:
     profiles = [d for d in sorted((HERE / "assets" / "template").iterdir()) if d.is_dir()]
     if a.check:
         stale = 0
+        have = {p.name for p in profiles}
+        packed = {p.name[len("template-"):-len(".tar.gz.b64")] for p in (HERE / "assets").glob("template-*.tar.gz.b64")}
+        # scaffold.py falls back to the bundle, so a profile without its folder would go on being used unnoticed.
+        for name in sorted((set(PROFILES) | packed) - have):
+            print(f"assets/template/{name}/ is missing")
+            stale += 1
         for d in profiles:
             diffs = differences(d, bundle_path(d))
             stale += bool(diffs)

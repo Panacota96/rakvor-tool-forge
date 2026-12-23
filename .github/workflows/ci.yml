@@ -39,7 +39,7 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/actionlint.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/actionlint_${VERSION}_linux_amd64.tar.gz"
           echo "${SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
-          "$RUNNER_TEMP/actionlint" -color .github/workflows/*.yml assets/template/*/.github/workflows/*.yml
+          find .github/workflows assets/template/*/.github/workflows -name '*.y*ml' -print0 | xargs -0 "$RUNNER_TEMP/actionlint" -color
 
   # A new tool must be green before any domain work: scaffold one from each template and run the full contract check.
   template:
@@ -81,18 +81,19 @@ jobs:
         run: |
           python scripts/scaffold.py --profile "${{ matrix.profile }}" --name "$TOOL" --title "RV CI Probe" \
             --description "Throwaway tool that checks the template." --out ..
+          test -s "../$TOOL/docs/usage-cli.md" # regenerated below, so check here that the template ships it
       - name: Prepare (Rust)
         if: matrix.profile == 'rust'
         working-directory: ../rv-ci-probe
         run: |
           rustup toolchain install && rustc --version
-          cargo run -q -p "$TOOL-cli" -- docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
-          cargo clippy --workspace --all-targets -- -D warnings
+          cargo run --locked -q -p "$TOOL-cli" -- docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
+          cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Prepare (Python)
         if: matrix.profile == 'python'
         working-directory: ../rv-ci-probe
         run: |
-          uv sync --extra gui
+          uv sync --locked --extra gui
           uv run "$TOOL" docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
           uv run ruff format --check src tests
           uv run ruff check src tests
