@@ -92,6 +92,7 @@ class MainWindow(QMainWindow):
         self._build()
         for p in initial_inputs or []:
             self.state.add_input(p)
+        self.final_event: dict | None = None  # run_finished, held until the worker has ended
         self.timer = QTimer(self, interval=200, timeout=self._refresh)  # keeps the elapsed time moving
         self.retranslate()
         self._refresh()
@@ -384,6 +385,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, self.state.tr("failed"), str(e))
             return
         self.state.start()
+        self.final_event = None
         self.cancel.clear()
         self.started_at = time.monotonic()
         self.thread = QThread(self)
@@ -401,12 +403,18 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.state.tr("cancelling"))
 
     def _on_event(self, e: dict) -> None:
+        if e["event"] == "run_finished":
+            self.final_event = e  # shown by _on_done: the worker still writes the case log, so the window stays locked
+            return
         self.state.apply(e)
         if e["event"] == "timestamp" and e.get("status") != "ok":
             self.state.warnings.append(f"timestamp: {e.get('reason')}")
         self._refresh()
 
     def _on_done(self, result) -> None:
+        if self.final_event:
+            self.state.apply(self.final_event)
+            self.final_event = None
         if isinstance(result, Exception):
             self.state.fail(str(result))
         self.timer.stop()
