@@ -262,7 +262,7 @@ d'élément, constatation et empreinte de rapport d'élément consignée avant l
 | TSA joignable | `timestamp_obtained` ; fichiers `timestamp-NNNNN.tsr` et `.json` dans le dossier des journaux ; le rapport statistique affiche l'heure | Vérifiez avec OpenSSL (ci-dessous) |
 | Hors ligne | `timestamp_pending` ; l'exécution se termine ; avertissement sur le rapport statistique et dans la console | Plus tard, en ligne : `rv-hashinv timestamp <dossier des journaux>` |
 | `--no-timestamp` / `RV_NO_TIMESTAMP=1` / case décochée dans la GUI | Aucune demande | Utilisez `rv-hashinv timestamp` plus tard si besoin |
-| Chaîne rompue | `rv-hashinv timestamp` refuse (sortie 3) : aucun horodatage n'est ajouté à un journal rompu | Enquêtez ; ne réparez pas |
+| Chaîne rompue | `rv-hashinv timestamp` refuse (sortie 3) : aucun horodatage n'est ajouté à un journal dont la chaîne est rompue | Enquêtez ; ne réparez pas |
 
 `verify-log` vérifie l'empreinte du jeton, qu'il couvre la tête consignée et la signature CMS de la TSA
 (`TSA signature valid (signer: …)`). La chaîne de certificats de la TSA n'est validée qu'avec `--tsa-ca` :
