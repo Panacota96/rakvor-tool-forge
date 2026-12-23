@@ -29,7 +29,7 @@ jobs:
       tag: ${{ steps.rp.outputs.tag_name }}
     steps:
       - id: rp
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -46,10 +46,11 @@ jobs:
       TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
       SIGN_ENABLED: ${{ secrets.SIGN_PFX_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           ref: ${{ env.TAG || github.sha }}
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
           python-version: ${{ env.RELEASE_PYTHON }}
       - run: uv sync --locked --extra gui --group build
@@ -118,12 +119,15 @@ jobs:
       - name: Checksums
         shell: bash
         run: cd dist && sha256sum ./*.zip ./*.exe ./sbom.cdx.json > SHA256SUMS && cat SHA256SUMS
-      - uses: actions/attest-build-provenance@v2
+      # GitHub offers attestations in private repositories only on Enterprise Cloud; elsewhere this step would fail
+      # and the release would get no files.
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        if: ${{ !github.event.repository.private }}
         with:
           subject-path: |
             dist/*.zip
             dist/*.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: release-${{ steps.v.outputs.version }}
           path: |

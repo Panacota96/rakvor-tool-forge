@@ -273,7 +273,12 @@ def static_checks(root: Path, r: Report) -> dict:
     r.add("release builds installer + portable zip", "ISCC.exe" in rel and "Compress-Archive" in rel)
     r.add("release publishes SHA256SUMS, SBOM and provenance",
           "SHA256SUMS" in rel and "sbom" in rel.lower() and "attest-build-provenance" in rel)
-    rel_all = "".join(read(p) for p in (root / ".github" / "workflows").glob("*.yml"))
+    rel_all = "".join(read(p) for p in sorted((root / ".github" / "workflows").glob("*.y*ml")))
+    # A tag can be moved to other code; a commit cannot. Warning only until every tool repo is pinned (R-019).
+    used = set(re.findall(r"""^\s*(?:-\s+)?uses:\s*["']?([^\s"'#]+)""", rel_all, re.M))
+    floating = sorted(u for u in used if not u.startswith("./")
+                      and not re.search(r"@sha256:[0-9a-f]{64}$" if u.startswith("docker://") else r"@[0-9a-f]{40}$", u))
+    r.warn("workflow actions are pinned by commit", not floating, ", ".join(floating))
     rp = read(root / "release-please-config.json")
     if (root / "Cargo.toml").is_file():
         lib = "".join(read(p) for p in root.rglob("src/core/src/lib.rs"))
@@ -627,7 +632,10 @@ def dynamic_checks(root: Path, forge: dict, r: Report, run_tests: bool) -> None:
         cmd = ["cargo", "test", "--workspace", "-q"] if forge["profile"] == "rust" else ["uv", "run", "-q", "pytest", "-q"]
         t = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=1800,
                            env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
-        r.add("project test suite passes", t.returncode == 0, (t.stdout + t.stderr)[-600:])
+        # The exit code and the failing tests first: a crash at exit names no test, and warnings can fill the tail.
+        named = [ln for ln in t.stdout.splitlines() if re.match(r"FAILED|ERROR |test .* FAILED$", ln)][:20]
+        r.add("project test suite passes", t.returncode == 0,
+              "\n".join([f"exit {t.returncode} ({t.returncode & 0xFFFFFFFF:#x})", *named, (t.stdout + t.stderr)[-600:]]))
 
 
 def sample_case_copy(root: Path, forge: dict, dest: Path) -> Path:

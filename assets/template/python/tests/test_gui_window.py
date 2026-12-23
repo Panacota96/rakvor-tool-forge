@@ -82,6 +82,30 @@ def test_window_case_folder_locks_output_and_lists_evidence_ids(qapp, tmp_path, 
     QCoreApplication.processEvents()
 
 
+def test_closing_during_a_run_cancels_it_and_waits(qapp, tmp_path, monkeypatch):
+    """The window never goes away with its thread running, and the core gets the chance to end the audit log."""
+    seen = []
+
+    def slow_run(cfg, sink, cancel):
+        seen.append("started")
+        seen.append("cancelled" if cancel.wait(20) else "timeout")
+        return RuntimeError("cancelled")
+
+    monkeypatch.setattr("rv_hashinv.gui.app.run", slow_run)
+    evidence = tmp_path / "a.txt"
+    evidence.write_text("a", encoding="utf-8")
+    w = MainWindow([str(evidence)])
+    w.show()
+    w.chk_ts.setChecked(False)
+    w.out_edit.setText(str(tmp_path / "out"))
+    w.btn_start.click()
+    assert wait_until(lambda: seen == ["started"])
+    thread = w.thread
+    w.close()
+    assert seen == ["started", "cancelled"] and w.thread is None and thread.isFinished()
+    QCoreApplication.processEvents()  # the queued `done` arrives after the thread is gone
+
+
 def test_release_banner_follows_the_interface_language(qapp):
     """The start-up release banner is rendered again when the interface language changes (no network: the
     check's result is set by hand; a window built by a test never starts the check)."""

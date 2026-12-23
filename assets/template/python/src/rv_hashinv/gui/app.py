@@ -411,10 +411,23 @@ class MainWindow(QMainWindow):
             self.state.fail(str(result))
         self.timer.stop()
         self.started_at = None
-        self.thread.quit()
-        self.thread.wait()
-        self.thread = None
+        self._stop_thread()
         self._refresh()
+
+    def _stop_thread(self) -> None:
+        if self.thread is not None:
+            self.thread.quit()
+            self.thread.wait()
+            self.thread = None
+
+    def closeEvent(self, e) -> None:
+        """Closing during a run cancels it and waits, so the audit log ends with run_cancelled. Qt aborts the process
+        when a running QThread is destroyed, also in the moment between the last event and `done`."""
+        if self.state.running:
+            self.cancel.set()
+        self.timer.stop()
+        self._stop_thread()
+        super().closeEvent(e)
 
     def _open(self, path: Path) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
