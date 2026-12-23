@@ -138,6 +138,13 @@ def test_usage_doc_matches_help():
     assert doc.read_text(encoding="utf-8") == generated, "run: rv-hashinv docs-cli > docs/usage-cli.md"
 
 
+def test_docs_cli_is_utf8_whatever_the_console_encoding():
+    """`docs-cli > docs/usage-cli.md` on Windows: the redirected stdout is not UTF-8."""
+    env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+    out = subprocess.run([sys.executable, "-m", "rv_hashinv", "docs-cli"], capture_output=True, env=env, check=True).stdout
+    assert out.decode("utf-8") == (ROOT / "docs" / "usage-cli.md").read_text(encoding="utf-8")
+
+
 def test_release_python_is_pinned_consistently():
     """The release build and its CI rehearsal (freeze-smoke) use the same pinned Python patch version."""
     import re

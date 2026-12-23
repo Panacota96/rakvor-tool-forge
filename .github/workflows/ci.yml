@@ -94,5 +94,7 @@ jobs:
         run: |
           uv sync --extra gui
           uv run "$TOOL" docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
+          uv run ruff format --check src tests
+          uv run ruff check src tests
       - name: Contract check with the tool's own tests
         run: python scripts/validate_project.py "../$TOOL" --run --tests
