@@ -14,13 +14,13 @@ logic while the forensic plumbing (audit chain, hashing, reports, CLI, GUI, CI) 
 ## Get the current forge first
 
 The scripts, references and templates live in **github.com/Panacota96/rakvor-tool-forge**; the copies bundled with
-this skill are an offline fallback. Before phase 1, fetch the pinned commit (forge v1.7.0; a commit, not a tag,
+this skill are an offline fallback. Before phase 1, fetch the pinned commit (forge v1.8.0; a commit, not a tag,
 because a tag can be moved) and use its files — `<forge>` below is that checkout, and `references/…` means
 `<forge>/references/…`:
 
 ```bash
 git init -q <tmp>/forge && git -C <tmp>/forge fetch -q --depth 1 \
-    https://github.com/Panacota96/rakvor-tool-forge ba7de0aecd20218794330ed327096d30cc75a2e4 \
+    https://github.com/Panacota96/rakvor-tool-forge 8989610e1a887e346d351eaf1c5aef4c920e142f \
     && git -C <tmp>/forge checkout -q FETCH_HEAD
 ```
 
