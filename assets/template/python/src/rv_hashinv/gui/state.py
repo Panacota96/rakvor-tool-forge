@@ -75,6 +75,7 @@ class GuiState:
     sign_password: str = field(default="", repr=False)  # kept in memory only, never logged
     case_dir: str = ""  # shared case folder; when set, the output folder is derived from it and locked
     evidence: list[EvidenceLink] = field(default_factory=list)  # evidence ids reported by the last run
+    run_case_id: str = ""  # the case ID the run on screen was started with
 
     def tr(self, key: str) -> str:
         return catalog(self.ui_lang)["ui"].get(key, key)
@@ -149,8 +150,9 @@ class GuiState:
     def set_case_dir(self, path: str) -> None:
         """Rule: with a case folder the output folder is <case>/runs/<tool>/<RUN-ID> and cannot be edited."""
         path = path.strip().strip('"')
-        if path != self.case_dir:
+        if path != self.case_dir and not self.running:
             self.case_dir = path
+            self.clear_run()
             self._note("ui_case_dir_changed", {"path": path or None, "role": CASE_ROLE})
 
     @property
@@ -227,10 +229,22 @@ class GuiState:
             case_role=CASE_ROLE,
         )
 
-    def start(self) -> None:
-        self.phase, self.error = "running", ""
+    def clear_run(self) -> None:
+        """Removes everything shown about the last run; another case must never show it."""
+        self.phase, self.error = "idle", ""
         self.progress, self.current_item, self.warnings, self.outcome = Progress(), "", [], None
         self.evidence = []
+
+    def clear_stale_run(self) -> bool:
+        """Clears a finished run whose case ID is no longer the one in the window. True when it did."""
+        stale = self.phase not in ("idle", "running") and self.case_id.strip() != self.run_case_id
+        if stale:
+            self.clear_run()
+        return stale
+
+    def start(self) -> None:
+        self.clear_run()
+        self.phase, self.run_case_id = "running", self.case_id.strip()
         self.ui_actions = []  # now part of this run's audit log
 
     def apply(self, e: dict) -> None:
