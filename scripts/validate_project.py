@@ -627,7 +627,10 @@ def dynamic_checks(root: Path, forge: dict, r: Report, run_tests: bool) -> None:
         cmd = ["cargo", "test", "--workspace", "-q"] if forge["profile"] == "rust" else ["uv", "run", "-q", "pytest", "-q"]
         t = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=1800,
                            env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
-        r.add("project test suite passes", t.returncode == 0, (t.stdout + t.stderr)[-600:])
+        # The exit code and the failing tests first: a crash at exit names no test, and warnings can fill the tail.
+        named = [ln for ln in t.stdout.splitlines() if re.match(r"FAILED|ERROR |test .* FAILED$", ln)][:20]
+        r.add("project test suite passes", t.returncode == 0,
+              "\n".join([f"exit {t.returncode} ({t.returncode & 0xFFFFFFFF:#x})", *named, (t.stdout + t.stderr)[-600:]]))
 
 
 def sample_case_copy(root: Path, forge: dict, dest: Path) -> Path:

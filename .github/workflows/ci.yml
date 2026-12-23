@@ -1,0 +1,101 @@
+name: CI
+
+# Checks the forge itself. The workflows under assets/template/ belong to the tools it creates and never run here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Packed templates match assets/template/
+        run: python scripts/pack_templates.py --check
+      - name: Tests of the forge scripts
+        run: |
+          python scripts/test_pack_templates.py
+          python scripts/test_scaffold.py
+      - name: actionlint (this workflow and those of both templates)
+        env:
+          VERSION: 1.7.7
+          SHA256: 023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/actionlint.tar.gz" "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "${SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          find .github/workflows assets/template/*/.github/workflows -name '*.y*ml' -print0 | xargs -0 "$RUNNER_TEMP/actionlint" -color
+
+  # A new tool must be green before any domain work: scaffold one from each template and run the full contract check.
+  template:
+    needs: scripts
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { profile: rust, os: ubuntu-latest }
+          - { profile: rust, os: windows-latest }
+          - { profile: python, os: ubuntu-latest }
+          - { profile: python, os: windows-latest }
+    name: template (${{ matrix.profile }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TOOL: rv-ci-probe
+      RV_NO_TIMESTAMP: "1"
+      RV_TEST_PYTHON: python
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        if: matrix.profile == 'python'
+      - name: Python helpers (independent verifiers, local test TSA)
+        run: pip install blake3 jsonschema pyhanko
+      - name: Qt runtime libraries
+        if: matrix.profile == 'python' && runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1 libfontconfig1 libdbus-1-3
+      - name: Scaffold
+        run: |
+          python scripts/scaffold.py --profile "${{ matrix.profile }}" --name "$TOOL" --title "RV CI Probe" \
+            --description "Throwaway tool that checks the template." --out ..
+          test -s "../$TOOL/docs/usage-cli.md" # regenerated below, so check here that the template ships it
+      - name: Prepare (Rust)
+        if: matrix.profile == 'rust'
+        working-directory: ../rv-ci-probe
+        run: |
+          rustup toolchain install && rustc --version
+          cargo run --locked -q -p "$TOOL-cli" -- docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Prepare (Python)
+        if: matrix.profile == 'python'
+        working-directory: ../rv-ci-probe
+        run: |
+          uv sync --locked --extra gui
+          uv run "$TOOL" docs-cli > usage-cli.tmp && mv usage-cli.tmp docs/usage-cli.md
+          uv run ruff format --check src tests
+          uv run ruff check src tests
+      - name: Contract check with the tool's own tests
+        run: python scripts/validate_project.py "../$TOOL" --run --tests
