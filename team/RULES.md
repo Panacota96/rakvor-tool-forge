@@ -40,13 +40,18 @@ that task.
     - `ecc:rust-reviewer` and `ecc:silent-failure-hunter`: always. `ecc:pr-test-analyzer`: when behaviour or tests
       change. Skip all three on a PR that changes only text, translations or docs.
     - Once per PR. Again only after a Critical or High finding is fixed.
+    - Record in the PR which agents ran and the commit they read. Commits pushed after it are covered by the two
+      approvals, which are always on the head commit: `rv-auditor` reads that later diff for new error paths.
+    - The checks count only when every agent that applies returned a complete report. A missing or interrupted report,
+      or a changed file listed as not read, means **not done**: run that agent again on what is missing.
     - Read only. The prompt must say so, and must say not to run cargo: the stock `ecc:rust-reviewer` runs
       check, clippy, fmt and test, which CI and the local checks already cover. The prompt is in the forge,
       `references/craft.md` §8.
     - They know nothing about forensics. `rv-auditor` and `rv-code-reviewer` still decide on evidence integrity.
-    - A Critical or High finding that the PR introduces blocks the merge. An older problem gets its own item.
-    - ECC not installed, or its quota spent: record the check as **not done** and leave the PR open. Never report
-      it as passed, and never replace it silently with another agent.
+    - A Critical or High finding that the PR introduces blocks the merge. An older problem gets its own
+      roadmap item and stays out of this PR.
+    - ECC not installed, or its quota spent: record the check as **not done**, leave the PR open and park its item
+      with the reason `ECC unavailable`. Never report it as passed, and never replace it silently with another agent.
 
 ## Environment (Windows, this PC)
 

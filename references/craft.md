@@ -171,14 +171,15 @@ ROLE
 ACTION
   1. Run the full test suite, ruff/clippy/fmt, actionlint (with shellcheck) on the workflows.
   2. Run scripts/validate_project.py <project> --run --tests and fix every failure at its source.
-  3. If a GitHub repo was approved, push and watch ci.yml and a manual release.yml run on windows-latest;
-     confirm the artifacts: portable zip, setup.exe, SHA256SUMS, sbom.cdx.json; read the informative real-TSA
+  3. Do not push or start a workflow yet: stop and report, so the independent review (§8) runs first. When the lead
+     sends you back after it, and a GitHub repo was approved, push and watch ci.yml and a manual release.yml run on
+     windows-latest; confirm the artifacts: portable zip, setup.exe, SHA256SUMS, sbom.cdx.json; read the informative real-TSA
      smoke step and report whether signing ran (secret present) or was skipped.
   4. Set RV_TEST_PYTHON to a Python with pyhanko so the trust checks run against tests/fake_tsa.py.
 FORMAT
   Validator summary line, CI run URLs and conclusions, remaining risks.
 TARGET
-  Validator exits 0. CI green on ubuntu and windows (or the exact blocker reported).
+  Validator exits 0. After the review and the push: CI green on ubuntu and windows (or the exact blocker reported).
 ```
 
 ## 8. Phase 7 — independent review (ECC)
@@ -207,7 +208,7 @@ FORMAT
   FINDING <id> | severity | file:line | what | input that triggers it | fix | introduced here: yes/no.
   NO FINDINGS when there are none. Mark anything you did not confirm as "unverified".
 TARGET
-  Every file in the diff was read, and the files you did not read are listed.
+  Every file in the diff was read. List any you did not read: the review is incomplete until someone reads them.
 ```
 
 The findings are leads, not verdicts: the lead agent checks each one in the code before anyone changes anything.

@@ -193,7 +193,7 @@ read error reports a clean result for evidence it never read, and no validator c
 the code, fix the confirmed Critical and High ones with a regression test, and rerun the validator. Without ECC, give
 the same prompt to general sub-agents and say so in the handoff; if no review ran, the handoff lists it as not done.
 
-If a GitHub repo was approved: push, watch `ci.yml`, then run `release.yml` with `workflow_dispatch` and confirm on
+Publish only after that review is settled. If a GitHub repo was approved: push, watch `ci.yml`, then run `release.yml` with `workflow_dispatch` and confirm on
 `windows-latest`: build, self-test + sample run, portable zip, installer, SBOM, SHA256SUMS, attestation. Tell the
 user about the one-time setting "Allow GitHub Actions to create and approve pull requests" for release-please.
 Creating repos and pushing need the user's explicit approval; never push to a repo they did not name.
