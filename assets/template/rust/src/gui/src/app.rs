@@ -127,7 +127,17 @@ impl HashInvApp {
         app
     }
 
+    /// Applies the case folder field. A notice about the previous case goes with it.
+    fn change_case(&mut self) {
+        let before = self.state.case_dir.clone();
+        self.state.set_case_dir(&self.case_entry.clone());
+        if self.state.case_dir != before {
+            self.notice = None;
+        }
+    }
+
     fn start(&mut self, ctx: &egui::Context) {
+        self.change_case();
         let cfg: RunConfig = match self.state.to_config() {
             Ok(c) => c,
             Err(e) => {
@@ -438,16 +448,14 @@ impl HashInvApp {
                 );
                 let r = self.help.field_tip(r, "main", "case_dir");
                 if r.lost_focus() {
-                    let entry = self.case_entry.clone();
-                    self.state.set_case_dir(&entry);
+                    self.change_case();
                 }
                 #[cfg(windows)]
                 if ui.button(self.state.tr("browse")).clicked()
                     && let Some(d) = rfd::FileDialog::new().pick_folder()
                 {
                     self.case_entry = d.display().to_string();
-                    let entry = self.case_entry.clone();
-                    self.state.set_case_dir(&entry);
+                    self.change_case();
                 }
             });
         });
@@ -810,6 +818,9 @@ impl HashInvApp {
         }
         self.help.set_lang(&self.state.ui_lang);
         self.drain();
+        if self.state.clear_stale_run() {
+            self.notice = None;
+        }
         if self.rx.is_some() {
             // Keep polling through RunFinished until Done or disconnect.
             // Keep the elapsed timer moving even when no event arrives (large files).

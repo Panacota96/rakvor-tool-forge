@@ -11,6 +11,7 @@ from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from rv_hashinv.core import CASE_ROLE, RunConfig, run  # noqa: E402
+from rv_hashinv.gui import app  # noqa: E402
 from rv_hashinv.gui.app import MainWindow  # noqa: E402
 
 
@@ -74,6 +75,10 @@ def test_window_case_folder_locks_output_and_lists_evidence_ids(qapp, tmp_path, 
     assert w.evidence_list.isVisible() and w.evidence_list.count() == 4  # heading + 3 items
     assert w.evidence_list.item(1).text().startswith("E0001")
     assert (tmp_path / "CASE-W" / "evidence" / "registry.json").is_file()
+    w.statusBar().showMessage("about the previous case")
+    w.case_edit.setText("CASE-X")
+    assert not w.btn_report.isVisible() and not w.evidence_list.isVisible() and not w.result.text()
+    assert not w.statusBar().currentMessage()
     w.close()
     QCoreApplication.processEvents()
 
@@ -120,3 +125,30 @@ def test_release_banner_follows_the_interface_language(qapp):
     w.update_result = {"status": "up_to_date", "current": "0.2.0", "latest": "0.2.0"}
     w.render_update()
     assert not w.update_note.isVisibleTo(w)
+
+
+def test_window_stays_locked_until_the_worker_has_ended(qapp, tmp_path, monkeypatch):
+    """run_finished comes before the case log is written: a late error still belongs to that run."""
+    release = threading.Event()
+    numbers = dict.fromkeys(("items", "errors", "high", "medium", "low", "info", "elapsed_ms"), 1)
+
+    def slow_run(_cfg, emit, _cancel):
+        emit({"event": "run_finished", "report_dir": "r", "log_dir": "l", "cancelled": False, **numbers})
+        assert release.wait(20)
+        emit({"event": "error", "path": None, "message": "case log not written"})
+
+    monkeypatch.setattr(app, "run", slow_run)
+    w = MainWindow([str(tmp_path)])
+    w.show()
+    w.chk_ts.setChecked(False)
+    w.out_edit.setText(str(tmp_path / "out"))
+    w.btn_start.click()
+    assert wait_until(lambda: w.final_event is not None)
+    assert w.state.running and not w.case_edit.isEnabled() and not w.btn_start.isEnabled()
+    release.set()
+    assert wait_until(lambda: not w.state.running)
+    assert w.state.phase == "finished" and w.state.warnings == ["-: case log not written"]
+    w.case_edit.setText("B")
+    assert not w.state.warnings and w.warn_list.count() == 0
+    w.close()
+    QCoreApplication.processEvents()

@@ -92,6 +92,7 @@ class MainWindow(QMainWindow):
         self._build()
         for p in initial_inputs or []:
             self.state.add_input(p)
+        self.final_event: dict | None = None  # run_finished, held until the worker has ended
         self.timer = QTimer(self, interval=200, timeout=self._refresh)  # keeps the elapsed time moving
         self.retranslate()
         self._refresh()
@@ -150,7 +151,7 @@ class MainWindow(QMainWindow):
         case_row = QHBoxLayout()
         self.lbl_case_dir = QLabel()
         self.case_dir_edit = QLineEdit()
-        self.case_dir_edit.editingFinished.connect(lambda: (self.state.set_case_dir(self.case_dir_edit.text()), self._refresh()))
+        self.case_dir_edit.editingFinished.connect(self._change_case)
         self.btn_case_dir = QPushButton(clicked=self._browse_case)
         for w in (self.lbl_case_dir, self.case_dir_edit, self.btn_case_dir):
             case_row.addWidget(w)
@@ -181,7 +182,7 @@ class MainWindow(QMainWindow):
         self.actor_edit = QLineEdit(self.state.actor)
         self.actor_edit.textChanged.connect(lambda t: setattr(self.state, "actor", t))
         self.case_edit = QLineEdit()
-        self.case_edit.textChanged.connect(lambda t: setattr(self.state, "case_id", t))
+        self.case_edit.textChanged.connect(lambda t: (setattr(self.state, "case_id", t), self._refresh()))
         self.lbl_lang, self.lbl_out, self.lbl_actor, self.lbl_case = QLabel(), QLabel(), QLabel(), QLabel()
         form.addRow(self.lbl_lang, self.lang)
         form.addRow(self.lbl_out, out_row)
@@ -341,8 +342,15 @@ class MainWindow(QMainWindow):
         d = QFileDialog.getExistingDirectory(self, self.state.tr("case_dir"))
         if d:
             self.case_dir_edit.setText(d)
-            self.state.set_case_dir(d)
-            self._refresh()
+            self._change_case()
+
+    def _change_case(self) -> None:
+        """Applies the case folder field. A message about the previous case goes with it."""
+        before = self.state.case_dir
+        self.state.set_case_dir(self.case_dir_edit.text())
+        if self.state.case_dir != before:
+            self.statusBar().clearMessage()
+        self._refresh()
 
     def _browse_cert(self) -> None:
         f, _ = QFileDialog.getOpenFileName(self, self.state.tr("sign_cert"), "", "PKCS#12 (*.p12 *.pfx)")
@@ -368,7 +376,7 @@ class MainWindow(QMainWindow):
         self._refresh()
 
     def _start(self) -> None:
-        self.state.set_case_dir(self.case_dir_edit.text())
+        self._change_case()
         self.state.set_sign_cert(self.cert_edit.text())
         self.state.set_timestamp(self.chk_ts.isChecked(), self.tsa_edit.text())
         try:
@@ -377,6 +385,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, self.state.tr("failed"), str(e))
             return
         self.state.start()
+        self.final_event = None
         self.cancel.clear()
         self.started_at = time.monotonic()
         self.thread = QThread(self)
@@ -394,12 +403,18 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.state.tr("cancelling"))
 
     def _on_event(self, e: dict) -> None:
+        if e["event"] == "run_finished":
+            self.final_event = e  # shown by _on_done: the worker still writes the case log, so the window stays locked
+            return
         self.state.apply(e)
         if e["event"] == "timestamp" and e.get("status") != "ok":
             self.state.warnings.append(f"timestamp: {e.get('reason')}")
         self._refresh()
 
     def _on_done(self, result) -> None:
+        if self.final_event:
+            self.state.apply(self.final_event)
+            self.final_event = None
         if isinstance(result, Exception):
             self.state.fail(str(result))
         self.timer.stop()
@@ -428,6 +443,8 @@ class MainWindow(QMainWindow):
     # ----- render state -----
     def _refresh(self) -> None:
         s, tr = self.state, self.state.tr
+        if s.clear_stale_run():
+            self.statusBar().clearMessage()
         idle = not s.running
         if self.list.count() != len(s.inputs) or any(self.list.item(i).text() != str(p) for i, p in enumerate(s.inputs)):
             self.list.clear()

@@ -77,3 +77,29 @@ def test_real_run_from_gui_settings_is_audited(tmp_path):
     assert s.phase == "finished"
     log = (summary.log_dir / "audit.jsonl").read_text("utf-8")
     assert '"ui_input_added"' in log and '"ui_start_clicked"' in log and '"frontend":"gui"' in log
+
+
+def test_another_case_never_shows_the_previous_run():
+    def finished(case_id):
+        s = GuiState(case_dir="case-a", case_id=case_id)
+        s.start()
+        s.warnings.append("a.txt: unreadable")
+        s.apply({"event": "evidence_linked", "index": 1, "path": "a.txt", "evidence_id": "E0001", "status": "verified"})
+        numbers = dict.fromkeys(("items", "errors", "high", "medium", "low", "info", "elapsed_ms"), 1)
+        s.apply({"event": "run_finished", "report_dir": "r", "log_dir": "l", "cancelled": False, **numbers})
+        return s
+
+    s = finished("A")
+    s.case_id = " A "
+    s.set_case_dir("case-a")
+    assert not s.clear_stale_run() and s.outcome and s.evidence, "nothing changed"
+    s.case_id = "B"
+    assert s.clear_stale_run() and (s.phase, s.outcome, s.evidence, s.warnings) == ("idle", None, [], [])
+    s = finished("A")
+    s.set_case_dir("case-b")
+    assert (s.phase, s.outcome, s.evidence, s.warnings) == ("idle", None, [], [])
+    s = finished("A")
+    s.start()
+    s.case_id = "B"
+    s.set_case_dir("case-b")
+    assert not s.clear_stale_run() and s.running and s.case_dir == "case-a", "the case is fixed during a run"
