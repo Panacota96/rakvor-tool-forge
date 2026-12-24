@@ -194,7 +194,7 @@ flowchart TB
     I --> K["custody.* — fiche de traçabilité"]
 ```
 
-Sans `--case-dir`, `logs\<RUN-ID>\` et `reports\<RUN-ID>\` sont créés dans `--out` (par défaut `.\rakvor-out`).
+Sans `--case-dir`, `logs\<RUN-ID>\` et `reports\<RUN-ID>\` sont créés dans `--out` (par défaut `.\rakvor-out`). Un dossier situé dans un dossier de preuves est refusé avant toute écriture.
 
 | Sortie | Pour | À quoi elle sert |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ rv-hashinv scan --input-list files.txt --progress jsonl > events.jsonl      # on
 ```
 
 `--progress jsonl` affiche chaque événement (`run_started`, `item_started`, `item_hashed`, `progress` avec temps écoulé
-et ETA, `item_finished`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`, `run_finished`) pour
+et ETA, `item_finished`, `item_notable`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`, `run_finished`) pour
 les scripts ; une sortie standard fermée n'interrompt jamais l'exécution. **Ctrl+C** arrête après le bloc de 1 Mio en
 cours : des rapports partiels sont écrits, `run_cancelled` est consigné, code de sortie 130.
 

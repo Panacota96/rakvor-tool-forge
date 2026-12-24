@@ -52,12 +52,12 @@ flowchart TD
 | --- | --- |
 | **1. Evidencia** | *Agregar archivos…* y *Agregar carpeta…* abren los selectores de Windows. También puede arrastrar archivos o carpetas a la ventana (o al icono de `rv-hashinv-gui.exe` antes de que arranque), o pegar una ruta y pulsar Enter. *Incluir subcarpetas* está activada por defecto. Quite una entrada con **x**. |
 | **2. Algoritmos de hash** | Marque uno o dos. Con dos marcados, los demás se desactivan; no se puede desmarcar el último. |
-| **3. Informes** | Idioma (English, Español, Français o los tres), carpeta de salida, nombre del perito (por defecto su usuario de Windows), ID del caso opcional. |
-| **4. Confianza** | *Sello de tiempo confiable* (activado por defecto; la dirección de la TSA se puede editar), *Certificate…* para elegir su `.p12`/`.pfx` y su contraseña (solo en memoria, nunca se registra) para firmar cada PDF, y *Jurisdicción* (Colombia / Francia) para el formato de custodia. |
+| **3. Informes** | Idioma (English, Español, Français o los tres; el de la interfaz hasta que elija otro), carpeta de salida (nunca dentro de una carpeta de evidencia), nombre del perito (por defecto su usuario de Windows), ID del caso opcional. |
+| **4. Confianza** | *Sello de tiempo confiable*: *Solicitarlo (envía solo un hash al servidor de abajo)*, activado por defecto; *Dirección de la TSA* se puede editar, *Certificate…* para elegir su `.p12`/`.pfx` y su contraseña (solo en memoria, nunca se registra) para firmar cada PDF, y *Jurisdicción* (Colombia / Francia) para el formato de custodia. |
 | **Idioma de la interfaz** | Selector arriba a la derecha: English, Español, Français. Cambia todas las etiquetas de inmediato; es independiente del idioma de los informes. |
 | **Iniciar revisión / Cancelar** | Iniciar se habilita en cuanto se agrega evidencia. Durante una ejecución los ajustes quedan bloqueados y el botón pasa a ser *Cancelar*. Cerrar la ventana durante una ejecución también la cancela: la ventana sigue abierta hasta completar los informes parciales y el registro de auditoría (una solicitud de sello de tiempo pendiente puede tardar hasta 15 segundos, y un archivo en un almacenamiento que no responde, más). Si la propia ejecución falla o no se puede completar el registro del caso, se muestra el error y hay que cerrar la ventana otra vez. |
 | **Progreso** | Barra por bytes procesados, `archivos hechos / total`, tiempo transcurrido (siempre en movimiento) y tiempo restante estimado. Debajo se muestra el archivo que se está leyendo. |
-| **Resultado** | Conteos por severidad, **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
+| **Resultado** | Conteos por severidad, cada hallazgo de severidad alta y media con su archivo, el estado del sello de tiempo y la carpeta de logs, **Abrir informe** (página de estadísticas en su idioma) y **Abrir carpeta de logs**. |
 
 ## Carpeta del caso
 

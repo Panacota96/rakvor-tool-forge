@@ -184,7 +184,7 @@ flowchart TB
     I --> K["custody.* — custody record"]
 ```
 
-Without `--case-dir`, `logs\<RUN-ID>\` and `reports\<RUN-ID>\` are created under `--out` (default `.\rakvor-out`).
+Without `--case-dir`, `logs\<RUN-ID>\` and `reports\<RUN-ID>\` are created under `--out` (default `.\rakvor-out`). A folder inside an evidence folder is refused before anything is written.
 
 | Output | For | What to use it for |
 | --- | --- | --- |
@@ -234,7 +234,7 @@ rv-hashinv scan --input-list files.txt --progress jsonl > events.jsonl      # on
 ```
 
 `--progress jsonl` prints every event (`run_started`, `item_started`, `item_hashed`, `progress` with elapsed time
-and ETA, `item_finished`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`, `run_finished`)
+and ETA, `item_finished`, `item_notable`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`, `run_finished`)
 for scripts; a closed stdout never aborts the run. **Ctrl+C** stops after the current 1 MiB chunk: partial reports are written,
 `run_cancelled` is logged, exit code 130.
 
