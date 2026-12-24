@@ -54,12 +54,21 @@ fn real_path(p: &Path) -> PathBuf {
     normalize(&p)
 }
 
-/// The folders a run writes to: a case folder gets its own files, the run and the evidence registry (either
-/// subfolder may be a link to somewhere else).
+/// The folders a run writes to: a case folder gets its own files, the run and the evidence registry; an output
+/// folder gets the logs and the reports. Any of them may already exist as a link to somewhere else.
 pub fn output_folders(case_dir: Option<&Path>, out_dir: &Path) -> Vec<PathBuf> {
     match case_dir {
-        Some(dir) => vec![dir.to_path_buf(), dir.join("runs"), dir.join("evidence")],
-        None => vec![out_dir.to_path_buf()],
+        Some(dir) => vec![
+            dir.to_path_buf(),
+            dir.join("runs"),
+            dir.join("runs").join(crate::TOOL_NAME),
+            dir.join("evidence"),
+        ],
+        None => vec![
+            out_dir.to_path_buf(),
+            out_dir.join("logs"),
+            out_dir.join("reports"),
+        ],
     }
 }
 

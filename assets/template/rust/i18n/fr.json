@@ -365,7 +365,7 @@
           "input": "Cochez, et gardez ou saisissez l'adresse de l'autorité d'horodatage (une URL http:// ou https://).",
           "required": "no",
           "default": "cochée, l'adresse d'horodatage de DigiCert",
-          "validation": "Autorité injoignable : l'exécution continue et un avertissement signale l'horodatage manquant (ajoutez-le plus tard avec la commande timestamp)."
+          "validation": "Case cochée, une adresse vide désactive Lancer l'analyse. Autorité injoignable : l'exécution continue et un avertissement signale l'horodatage manquant (ajoutez-le plus tard avec la commande timestamp)."
         },
         "sign_cert": {
           "meaning": "Votre certificat PKCS#12 (.p12 ou .pfx) : chaque rapport PDF est signé avec. Le fichier doit contenir une clé privée RSA.",

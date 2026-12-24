@@ -1027,6 +1027,22 @@ mod tests {
                 vec![sources.clone()],
             );
             assert!(refuse_output_inside_input(&c).is_err());
+
+            // An output folder outside the evidence whose logs or reports folder is a link into it.
+            for folder in ["logs", "reports"] {
+                let mut c = plain.clone();
+                c.out_dir = d.path().join(format!("out-{folder}"));
+                std::fs::create_dir_all(&c.out_dir).unwrap();
+                std::os::unix::fs::symlink(&ev, c.out_dir.join(folder)).unwrap();
+                assert!(refuse_output_inside_input(&c).is_err(), "{folder}");
+            }
+            // The same for this tool's folder in a case.
+            let linked = d.path().join("linked");
+            std::fs::create_dir_all(linked.join("runs")).unwrap();
+            let own = linked.join("runs").join(crate::TOOL_NAME);
+            std::os::unix::fs::symlink(&ev, own).unwrap();
+            let c = case_cfg(&linked, CaseRole::Intake, vec![ev.clone()]);
+            assert!(refuse_output_inside_input(&c).is_err());
         }
         // The case itself is outside the evidence, but its registry would be written among the evidence files.
         let kept = d.path().join("kept");

@@ -365,7 +365,7 @@
           "input": "Tick, and keep or type the TSA address (an http:// or https:// URL).",
           "required": "no",
           "default": "ticked, DigiCert's TSA address",
-          "validation": "TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command)."
+          "validation": "While ticked, an empty address disables Start review. TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command)."
         },
         "sign_cert": {
           "meaning": "Your PKCS#12 certificate (.p12 or .pfx): every PDF report is signed with it. The file must contain an RSA private key.",

@@ -41,7 +41,7 @@ pub enum Event {
         findings: Vec<String>,
     },
     /// The high- and medium-severity findings of one item in full, so a front-end can name them without opening
-    /// a report. Sent once per item that has any, when every check is done: some findings (RV Triage package, case
+    /// a report. Sent once per item that has any, when every check is done: some findings (the case
     /// registry) are only known after all the items were read.
     ItemNotable {
         index: u64,

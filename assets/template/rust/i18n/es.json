@@ -365,7 +365,7 @@
           "input": "Marque, y deje o escriba la dirección de la TSA (una URL http:// o https://).",
           "required": "no",
           "default": "marcada, la dirección de TSA de DigiCert",
-          "validation": "TSA inalcanzable: la ejecución sigue y una advertencia indica que falta el sello (añádalo después con el comando timestamp)."
+          "validation": "Con la casilla marcada, una dirección vacía desactiva Iniciar revisión. TSA inalcanzable: la ejecución sigue y una advertencia indica que falta el sello (añádalo después con el comando timestamp)."
         },
         "sign_cert": {
           "meaning": "Su certificado PKCS#12 (.p12 o .pfx): cada informe PDF se firma con él. El archivo debe contener una clave privada RSA.",
