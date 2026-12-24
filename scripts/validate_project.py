@@ -45,6 +45,12 @@ COMMUNITY_FILES = [
     ".github/ISSUE_TEMPLATE/feature_request.yml", ".github/ISSUE_TEMPLATE/documentation.yml",
     ".github/ISSUE_TEMPLATE/config.yml", ".github/pull_request_template.md",
 ]
+# The formats the tools share, with the sample case every tool reads in its tests, and the check that RV Timeline
+# reads this version before it is released. Byte-identical in every Rust tool; a warning until all of them have it.
+CONTRACT_FILES = [
+    "docs/contracts.md", "src/core/tests/contracts.rs", "tests/contracts/files.sha256",
+    "tests/contracts/case/case.json", "scripts/check_timeline_version.py", ".github/workflows/timeline-version.yml",
+]
 # Collection tools (input_mode "collection", e.g. RV Triage) read a live system or a volume, not evidence files: their
 # sample is a folder laid out like the source they read (examples/sample/source), and the main verb takes --source.
 COLLECTION_SAMPLE = "examples/sample/source"
@@ -238,6 +244,9 @@ def static_checks(root: Path, r: Report) -> dict:
     r.warn("issue forms and pull request template (.github/ISSUE_TEMPLATE/*, .github/pull_request_template.md)",
            not no_forms, ", ".join(no_forms))
     if profile == "rust":
+        no_contracts = [f for f in CONTRACT_FILES if not (root / f).is_file()]
+        r.warn("shared formats page, sample case and release check (docs/contracts.md, tests/contracts)",
+               not no_contracts, ", ".join(no_contracts))
         guides = [f"docs/quick-guide{s}.md" for s in ("", ".es", ".fr")]
         no_guide = [g for g in guides if not (root / g).is_file()]
         # A warning, not a failure, until the R-003 rollout gives every Rust tool its quick guide; the rollout item
