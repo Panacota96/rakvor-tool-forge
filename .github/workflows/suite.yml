@@ -39,23 +39,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for t in rv-triage rv-hashinv rv-mailauth rv-timeline rv-report rv-hub; do
+          for t in rv-{triage,hashinv,mailauth,pdfauth,imgauth,avauth,certcheck,rsmf,timeline,report,hub}; do
             mkdir -p "download/$t" "bin/$t"
             gh release download -R "$OWNER/$t" -D "download/$t" -p '*-windows-x64.zip' -p SHA256SUMS
             (cd "download/$t" && grep -F -- '-windows-x64.zip' SHA256SUMS | sha256sum --check --strict)
             python -m zipfile -e "download/$t"/*-windows-x64.zip "bin/$t"
+            gh release view -R "$OWNER/$t" --json tagName --jq .tagName > "bin/$t/RELEASE"
           done
-      - name: Sample folder for the collection, from the same release of RV Triage
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=$(gh release view -R "$OWNER/rv-triage" --json tagName --jq .tagName)
-          git clone -q --depth 1 --branch "$tag" "https://github.com/$OWNER/rv-triage" triage
       - name: One case through all of them
         run: |
           set -o pipefail
-          python scripts/suite_test.py --bin bin --triage-source triage/examples/sample/source 2>&1 | tee suite.log
+          python scripts/suite_test.py --bin bin 2>&1 | tee suite.log
       - name: Summary
         if: always()
         run: |
