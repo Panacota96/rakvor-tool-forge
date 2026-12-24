@@ -48,7 +48,7 @@ then written to the run's audit log as a `ui_*` entry when the run starts.
 | **Include subfolders** | On by default: the folders are read with their subfolders. | `ui_recursive_changed` |
 | **Browse…** next to **Case folder** | Chooses the shared case folder. The output folder then becomes `<case>/runs/rv-hashinv/<RUN-ID>` and you can no longer edit it. | `ui_case_dir_changed` |
 | **Browse…** next to **Output folder** | Chooses where `logs/` and `reports/` are written (default `rakvor-out`). | Nothing until the run: the folder used is recorded in `environment.json` |
-| **Trusted timestamp** (tick box and address) | On by default. Asks the RFC 3161 authority at that address to timestamp the audit log. | `ui_timestamp_changed` |
+| **Trusted timestamp**: **Request it (sends only a hash to the server below)** (tick box) and **TSA address** | On by default. Asks the RFC 3161 authority at that address to timestamp the audit log. | `ui_timestamp_changed` |
 | **Browse…** next to **Signing certificate (.p12/.pfx)** | Chooses your certificate. Each PDF report is then signed with it. Type the **Certificate password** in the field below it. The password is kept in memory only and is never logged. | `ui_signing_certificate_changed` (the path only) |
 | **Start review** | Starts the run with the settings shown. | `ui_start_clicked`, then the whole run (see [Where the outputs go](#where-the-outputs-go)) |
 | **Cancel** | Stops after the file being read and writes partial reports. | `item_cancelled`, `run_cancelled` |
@@ -89,12 +89,12 @@ Reviews the evidence you add (files or folders) without changing it: hashes, rea
 | **Include subfolders** | Reads the folders with their subfolders. | Optional (default: ticked) | Tick or untick. | - |
 | **Case folder** | A shared case folder that links the tools of one case. The run is then written into it and the evidence is registered there. | Optional (default: empty (no case)) | A folder path, for example E:\CASE-014, or Browse...; leave empty for a run without a case. | A folder that is not a case for an analysis tool, or a Case ID of another case: the start is refused with a message. |
 | **2. Hash algorithms (choose 1 or 2)** | The hash algorithms computed for every file. | Required | Tick one or two of md5, sha1, sha256, sha512, sha3-256, blake3 (sha256 at start); with two ticked the others are disabled. | No algorithm or more than two (the last box cannot be unticked). |
-| **Report language** | Language of the reports: English, Español, Français or all three. | Optional (default: English) | Pick in the list. | - |
-| **Output folder** | Where logs\&lt;RUN-ID&gt; and reports\&lt;RUN-ID&gt; are written. With a case folder it is set by the case and cannot be edited. | Required | A folder path, for example D:\rakvor-out, or Browse... (prefilled with rakvor-out). | Empty without a case folder (Start review stays disabled), or a folder that cannot be written. |
+| **Report language** | Language of the reports: English, Español, Français or all three. | Optional (default: the interface language) | Pick in the list. | - |
+| **Output folder** | Where logs\&lt;RUN-ID&gt; and reports\&lt;RUN-ID&gt; are written. With a case folder it is set by the case and cannot be edited. | Required | A folder path, for example D:\rakvor-out, or Browse... (prefilled with rakvor-out). | Empty without a case folder (Start review stays disabled), or a folder that cannot be written. A folder inside an evidence folder is refused before anything is written. |
 | **Examiner** | Your name as recorded in the audit log and the reports. | Optional (default: your Windows user name) | Free text, for example Examiner 1. | - |
 | **Case ID** | A case reference printed on the reports; for a new case folder it is written once to case.json. | Optional (default: empty) | Text, for example CASE-2026-014. | With a case folder, an id of another case is refused. |
 | **Custody form** | The custody form written with the reports: Colombia (Fiscalia) or France (scelle). | Optional (default: Colombia) | Pick in the list. | - |
-| **Trusted timestamp** | Adds a trusted timestamp (RFC 3161) to the audit log, from the TSA address shown. | Optional (default: ticked, DigiCert's TSA address) | Tick, and keep or type the TSA address (an http:// or https:// URL). | TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command). |
+| **Trusted timestamp** | Asks the server at the TSA address shown for a trusted timestamp (RFC 3161) of the audit log. Only a hash is sent. | Optional (default: ticked, DigiCert's TSA address) | Tick, and keep or type the TSA address (an http:// or https:// URL). | TSA unreachable: the run goes on and a warning says the timestamp is missing (add it later with the timestamp command). |
 | **Signing certificate (.p12/.pfx)** | Your PKCS#12 certificate (.p12 or .pfx): every PDF report is signed with it. The file must contain an RSA private key. | Optional (default: empty (PDFs not signed)) | A file path or Browse...; leave empty for unsigned PDFs. | A file that does not exist: the start is refused with a message. |
 | **Certificate password** | The password of the signing certificate. Kept in memory only, never written to a log. | Optional (default: empty) | The certificate's password. | A wrong password: the certificate cannot be opened and an error is shown. |
 | **Start review** | Starts the review with the settings shown; they are locked while it runs. | Button | Click (enabled once evidence is added or a case folder is set). | - |
@@ -153,7 +153,7 @@ Scan options:
 | `--input-list` (`-L`) | A text file with one path per line. |
 | `--recursive` (`-r`) | Also read subfolders. |
 | `--hash` (`-H`) | One or two of md5, sha1, sha256, sha512, sha3-256, blake3 (default sha256). |
-| `--out` (`-o`) | Output folder (default `rakvor-out`). |
+| `--out` (`-o`) | Output folder (default `rakvor-out`). A folder inside an evidence folder is refused before anything is written. |
 | `--lang` (`-l`) | Report language: en, es, fr or all. |
 | `--actor` (`-a`) | Examiner name in the audit log and the reports. |
 | `--case` (`-c`) | Case identifier printed on the reports. |

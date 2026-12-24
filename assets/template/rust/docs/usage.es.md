@@ -192,7 +192,7 @@ flowchart TB
     I --> K["custody.* — registro de custodia"]
 ```
 
-Sin `--case-dir`, `logs\<RUN-ID>\` y `reports\<RUN-ID>\` se crean dentro de `--out` (por defecto `.\rakvor-out`).
+Sin `--case-dir`, `logs\<RUN-ID>\` y `reports\<RUN-ID>\` se crean dentro de `--out` (por defecto `.\rakvor-out`). Una carpeta dentro de una carpeta de evidencia se rechaza antes de escribir nada.
 
 | Salida | Para | Para qué sirve |
 | --- | --- | --- |
@@ -243,7 +243,7 @@ rv-hashinv scan --input-list files.txt --progress jsonl > events.jsonl      # on
 ```
 
 `--progress jsonl` imprime cada evento (`run_started`, `item_started`, `item_hashed`, `progress` con tiempo
-transcurrido y ETA, `item_finished`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`,
+transcurrido y ETA, `item_finished`, `item_notable`, `evidence_linked`, `error`, `cancelled`, `timestamp`, `report_written`,
 `run_finished`) para scripts; una salida estándar cerrada nunca interrumpe la ejecución. **Ctrl+C** se detiene tras el
 bloque actual de 1 MiB: se escriben informes parciales, se registra `run_cancelled`, código de salida 130.
 

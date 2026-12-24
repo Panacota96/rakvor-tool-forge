@@ -80,6 +80,7 @@
     "jurisdiction": "Juridiction",
     "evidence_id": "ID de l'élément",
     "case_registry": "Registre de l'affaire",
+    "case_status_registered_changed": "NOUVEAU CONTENU à un chemin enregistré auparavant sous {previous} : enregistré avec un nouvel identifiant",
     "case_status_registered": "Enregistré à la réception par cette analyse",
     "case_status_already_registered": "Déjà enregistré (même chemin, même contenu)",
     "case_status_verified": "Vérifié : identique à l'élément enregistré",
@@ -178,6 +179,20 @@
     "intake_date": "Enregistré à la réception (UTC)"
   },
   "ui": {
+    "need_evidence": "Ajoutez des éléments de preuve ou choisissez un dossier d'affaire pour commencer.",
+    "need_out": "Choisissez un dossier de sortie pour commencer.",
+    "need_tsa": "Saisissez l'adresse de la TSA ou décochez l'horodatage de confiance.",
+    "inputs_missing": "Introuvable. Vérifiez le chemin ou branchez le support, ou retirez-le de la liste. Aucun fichier n'a été lu :",
+    "out_inside_evidence": "Les résultats seraient écrits dans le dossier de preuves {folder}. Choisissez un dossier de sortie ou d'affaire hors des preuves. Rien n'a été écrit.",
+    "new_case_needs_id": "Ce dossier n'est pas encore une affaire. Renseignez « Référence du dossier » (section 3) pour la créer.",
+    "result_outdated": "Résultat de l'analyse précédente. Les preuves ou les réglages ont changé depuis : relancez l'analyse.",
+    "more_findings": "Non affichées ici : {counts}. Consultez le rapport.",
+    "tsa_request": "Le demander (n'envoie qu'une empreinte au serveur)",
+    "tsa_url": "Adresse de la TSA",
+    "ts_ok": "obtenu",
+    "ts_off": "non demandé",
+    "ts_pending": "EN ATTENTE : voir les avertissements",
+    "log_folder": "Dossier des journaux",
     "window_title": "Rakvor",
     "audit_note": "Chaque action est inscrite dans un journal d'audit chaîné : la vérification détecte une entrée modifiée, supprimée ou déplacée.",
     "evidence": "1. Éléments de preuve",
@@ -318,13 +333,13 @@
           "meaning": "Langue des rapports : English, Español, Français ou les trois.",
           "input": "Choisissez dans la liste.",
           "required": "no",
-          "default": "anglais"
+          "default": "la langue de l'interface"
         },
         "out_dir": {
           "meaning": "Où sont écrits logs\\<RUN-ID> et reports\\<RUN-ID>. Avec un dossier d'affaire, il est fixé par l'affaire et non modifiable.",
           "input": "Un chemin de dossier, par exemple D:\\rakvor-out, ou Parcourir... (prérempli avec rakvor-out).",
           "required": "yes",
-          "validation": "Vide sans dossier d'affaire (Lancer l'analyse reste désactivé), ou un dossier non inscriptible."
+          "validation": "Vide sans dossier d'affaire (Lancer l'analyse reste désactivé), ou un dossier non inscriptible. Un dossier situé dans un dossier de preuves est refusé avant toute écriture."
         },
         "examiner": {
           "meaning": "Votre nom tel qu'il figure dans le journal d'audit et les rapports.",
@@ -346,7 +361,7 @@
           "default": "Colombie"
         },
         "tsa": {
-          "meaning": "Ajoute un horodatage (RFC 3161) au journal d'audit, depuis l'adresse d'horodatage affichée.",
+          "meaning": "Demande au serveur de l'adresse d'horodatage affichée un horodatage (RFC 3161) du journal d'audit. Seule une empreinte est envoyée.",
           "input": "Cochez, et gardez ou saisissez l'adresse de l'autorité d'horodatage (une URL http:// ou https://).",
           "required": "no",
           "default": "cochée, l'adresse d'horodatage de DigiCert",

@@ -80,6 +80,7 @@
     "jurisdiction": "Jurisdicción",
     "evidence_id": "ID de evidencia",
     "case_registry": "Registro del caso",
+    "case_status_registered_changed": "CONTENIDO NUEVO en una ruta registrada antes como {previous}: registrado con un ID nuevo",
     "case_status_registered": "Registrado en la recepción por esta ejecución",
     "case_status_already_registered": "Ya registrado (misma ruta, mismo contenido)",
     "case_status_verified": "Verificado: idéntico a la evidencia registrada",
@@ -178,6 +179,20 @@
     "intake_date": "Registrado en la recepción (UTC)"
   },
   "ui": {
+    "need_evidence": "Agregue evidencia o elija una carpeta de caso para empezar.",
+    "need_out": "Elija una carpeta de salida para empezar.",
+    "need_tsa": "Escriba la dirección de la TSA o desmarque el sello de tiempo confiable.",
+    "inputs_missing": "No encontrado. Revise la ruta o conecte la unidad, o quítelo de la lista. No se leyó ningún archivo:",
+    "out_inside_evidence": "Los resultados se escribirían dentro de la carpeta de evidencia {folder}. Elija una carpeta de salida o de caso fuera de la evidencia. No se escribió nada.",
+    "new_case_needs_id": "Esta carpeta aún no es un caso. Complete el ID del caso (sección 3) para crearlo.",
+    "result_outdated": "Resultado de la ejecución anterior. La evidencia o los ajustes cambiaron después: inicie la revisión de nuevo.",
+    "more_findings": "No se muestran aquí: {counts}. Consulte el informe.",
+    "tsa_request": "Solicitarlo (envía solo un hash al servidor de abajo)",
+    "tsa_url": "Dirección de la TSA",
+    "ts_ok": "obtenido",
+    "ts_off": "no solicitado",
+    "ts_pending": "PENDIENTE: vea las advertencias",
+    "log_folder": "Carpeta de logs",
     "window_title": "Rakvor",
     "audit_note": "Cada acción queda registrada en un log de auditoría encadenado: al verificarlo se detecta una entrada editada, borrada o reordenada.",
     "evidence": "1. Evidencia",
@@ -318,13 +333,13 @@
           "meaning": "Idioma de los informes: English, Español, Français o los tres.",
           "input": "Elija en la lista.",
           "required": "no",
-          "default": "inglés"
+          "default": "el idioma de la interfaz"
         },
         "out_dir": {
           "meaning": "Dónde se escriben logs\\<RUN-ID> y reports\\<RUN-ID>. Con una carpeta del caso la fija el caso y no se puede editar.",
           "input": "Una ruta de carpeta, por ejemplo D:\\rakvor-out, o Examinar... (con rakvor-out ya escrito).",
           "required": "yes",
-          "validation": "Vacía sin carpeta del caso (Iniciar revisión queda desactivado), o una carpeta donde no se puede escribir."
+          "validation": "Vacía sin carpeta del caso (Iniciar revisión queda desactivado), o una carpeta donde no se puede escribir. Una carpeta dentro de una carpeta de evidencia se rechaza antes de escribir nada."
         },
         "examiner": {
           "meaning": "Su nombre tal como queda en el log de auditoría y en los informes.",
@@ -346,7 +361,7 @@
           "default": "Colombia"
         },
         "tsa": {
-          "meaning": "Añade un sello de tiempo confiable (RFC 3161) al log de auditoría, desde la dirección de TSA indicada.",
+          "meaning": "Pide al servidor de la dirección de TSA indicada un sello de tiempo confiable (RFC 3161) para el log de auditoría. Solo se envía un hash.",
           "input": "Marque, y deje o escriba la dirección de la TSA (una URL http:// o https://).",
           "required": "no",
           "default": "marcada, la dirección de TSA de DigiCert",
