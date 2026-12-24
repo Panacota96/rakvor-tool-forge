@@ -1,0 +1,62 @@
+name: All tools together
+
+# Takes one case through the published tools as an examiner would (scripts/suite_test.py): a new release that another
+# published tool cannot read, or an altered run that is not caught, fails here. Daily, on demand, and when it changes.
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/suite_test.py"
+      - ".github/workflows/suite.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  published-releases:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Latest release of each tool, checked against its SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for t in rv-triage rv-hashinv rv-mailauth rv-timeline rv-report rv-hub; do
+            mkdir -p "download/$t" "bin/$t"
+            gh release download -R "$OWNER/$t" -D "download/$t" -p '*-windows-x64.zip' -p SHA256SUMS
+            (cd "download/$t" && grep -F -- '-windows-x64.zip' SHA256SUMS | sha256sum --check --strict)
+            unzip -q "download/$t"/*-windows-x64.zip -d "bin/$t"
+          done
+      - name: Sample folder for the collection, from the same release of RV Triage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view -R "$OWNER/rv-triage" --json tagName --jq .tagName)
+          git clone -q --depth 1 --branch "$tag" "https://github.com/$OWNER/rv-triage" triage
+      - name: One case through all of them
+        run: |
+          set -o pipefail
+          python scripts/suite_test.py --bin bin --triage-source triage/examples/sample/source 2>&1 | tee suite.log
+      - name: Summary
+        if: always()
+        run: |
+          { echo '```'; cat suite.log 2>/dev/null || echo 'the tools did not start'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
