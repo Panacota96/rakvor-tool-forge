@@ -43,7 +43,7 @@ jobs:
             mkdir -p "download/$t" "bin/$t"
             gh release download -R "$OWNER/$t" -D "download/$t" -p '*-windows-x64.zip' -p SHA256SUMS
             (cd "download/$t" && grep -F -- '-windows-x64.zip' SHA256SUMS | sha256sum --check --strict)
-            unzip -q "download/$t"/*-windows-x64.zip -d "bin/$t"
+            python -m zipfile -e "download/$t"/*-windows-x64.zip "bin/$t"
           done
       - name: Sample folder for the collection, from the same release of RV Triage
         env:
