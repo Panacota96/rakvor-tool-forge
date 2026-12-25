@@ -27,6 +27,8 @@ jobs:
           python-version: "3.12"
       - name: Packed templates match assets/template/
         run: python scripts/pack_templates.py --check
+      - name: The list of the shared formats page and sample case matches them
+        run: python scripts/contracts_list.py --check
       - name: Tests of the forge scripts
         run: |
           python scripts/test_pack_templates.py
