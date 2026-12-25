@@ -39,6 +39,19 @@ Every arrow that ends in a run also adds entries to the case log, and every tool
 | `runs/…/reports/items/*/technical.json` | `rakvor.item-technical/1` | Every tool that examines items | RV Timeline, RV Report |
 | `runs/…/reports/items/*/summary.json`, `custody.json` | `rakvor.item-summary/1`, `rakvor.item-custody/1` | Every tool that examines items | People |
 
+Files of one tool that RV Timeline reads for their dates (all are in `runs/…/reports/items/*/` unless a folder is given):
+
+| File | Format | Written by |
+| --- | --- | --- |
+| `metadata.json` | No format name | RV ImgAuth, RV AvAuth |
+| `headers.json` | `rv-mailauth.headers/1` | RV MailAuth |
+| `mbox_index.json` | `rv-mailauth.mbox-index/1` | RV MailAuth, for a mailbox |
+| `chain.json` | `rakvor.cert-chain/1` | RV CertCheck |
+| `runs/…/rsmf/trace.json`, `runs/…/rsmf/conversions.json` | No format name | RV RSMF |
+
+A file without a format name is known by the version of the tool that wrote it: RV Timeline reads only the versions
+in its list. RV MailAuth also writes `dkim.json` (`rv-mailauth.dkim/1`), which no other tool reads.
+
 The layout, the events and the locking are in [case-folder.md](case-folder.md); the entry format and the hash chain in
 [forensic-audit.md](forensic-audit.md).
 
@@ -66,7 +79,8 @@ run is enough in RV Timeline and RV Report. `<tool> describe --json` lists the e
 
 ## Rules for a writer
 
-1. Every JSON file names its format in `schema` (the manifest of a collection: `format`).
+1. A new JSON file names its format in `schema` (the manifest of a collection: `format`). The older files marked
+   "no format name" above change only together with the list of versions in RV Timeline.
 2. A new optional field keeps the number. A field that is removed, renamed or changes meaning needs the next number
    (`/2`) and a reader that still knows the old one.
 3. A file that others rely on is recorded with its hash in the audit log of the run that wrote it.
