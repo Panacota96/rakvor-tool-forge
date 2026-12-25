@@ -31,13 +31,15 @@ Every arrow that ends in a run also adds entries to the case log, and every tool
 | --- | --- | --- | --- |
 | `case.json` | `rakvor.case/1` | The first tool given a new case folder, once | All tools |
 | `case-log.jsonl` | Audit entries, chained | Every tool that works on the case, RV Hub included | All tools |
-| `evidence/registry.json` | `rakvor.registry/1` | RV HashInv only | Analysis tools, RV Report, RV Hub |
+| `evidence/registry.json` | `rakvor.registry/1` | RV HashInv only | Analysis tools, RV Timeline (registration dates), RV Report, RV Hub |
 | `evidence/registry.csv` | Table for people | RV HashInv only | Nobody: `verify-case` compares it with the JSON |
 | `runs/<tool>/<RUN-ID>/logs/audit.jsonl` | `rakvor.audit/1` | The tool, during its run | `verify-log`, `verify-case`, RV Hub, RV Timeline, RV Report |
-| `runs/…/logs/review.jsonl` | `rakvor.review/1` | The window, when results are viewed | `verify-log`, `verify-case` |
+| `runs/…/logs/review.jsonl` | `rakvor.review/1` | The window, when results are viewed | `verify-log`, `verify-case`, RV Hub |
 | `runs/…/reports/statistics.json` | `rakvor.statistics/1` | Every tool | RV Report; from RV Timeline also its `timeline` part |
 | `runs/…/reports/items/*/technical.json` | `rakvor.item-technical/1` | Every tool that examines items | RV Timeline, RV Report |
 | `runs/…/reports/items/*/summary.json`, `custody.json` | `rakvor.item-summary/1`, `rakvor.item-custody/1` | Every tool that examines items | People |
+| `runs/rv-timeline/…/reports/timeline.jsonl` | One event per line, no format name | RV Timeline | RV Report names the file and its hash; other timeline programs |
+| `runs/rv-report/…/reports/expert-report.json` | `rakvor.expert-report/1` | RV Report | People, scripts |
 
 Files of one tool that RV Timeline reads for their dates (all are in `runs/…/reports/items/*/` unless a folder is given):
 

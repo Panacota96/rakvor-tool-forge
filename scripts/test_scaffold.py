@@ -148,7 +148,37 @@ def test_pinned_actions_rust() -> None:
     check_pinned_actions("rust")
 
 
+def test_contracts_are_copied_unchanged_rust() -> None:
+    """The shared formats page, its sample case and the release check keep their bytes and names in a new tool."""
+    reference = SCAFFOLD.parent.parent / "assets" / "template" / "rust"
+    with tempfile.TemporaryDirectory(prefix="forge-scaffold-test-") as tmp:
+        project = scaffold("rust", Path(tmp))
+
+        def shared(root: Path) -> dict[str, bytes]:
+            files = [p for p in (root / "tests/contracts").rglob("*") if p.is_file()]
+            files += [root / "docs/contracts.md", root / "scripts/check_timeline_version.py"]
+            return {p.relative_to(root).as_posix(): p.read_bytes() for p in files}
+
+        assert len(shared(reference)) > 50
+        assert shared(project) == shared(reference)
+        assert "rv_review_example_core" in (project / "src/core/tests/contracts.rs").read_text(encoding="utf-8")
+
+
+def test_release_check_reads_every_row() -> None:
+    sys.path.insert(0, str(SCAFFOLD.parent.parent / "assets/template/rust/scripts"))
+    import check_timeline_version as check
+
+    def table(rows: int, second: str) -> str:
+        return ('const TABLE: [(&str, Versions, ReadFn); %d] = [\n    ("rv-hashinv", &[(0, 7)], a),\n    %s\n];\n' % (rows, second))
+
+    assert check.known_versions(table(2, '("rv-mailauth", &[(0, 3), (0, 4)], b),')) == {
+        "rv-hashinv": {(0, 7)}, "rv-mailauth": {(0, 3), (0, 4)}}
+    assert check.known_versions(table(2, '("rv-mailauth", MAIL, b),')) == {}, "a row it cannot read"
+
+
 if __name__ == "__main__":
+    test_contracts_are_copied_unchanged_rust()
+    test_release_check_reads_every_row()
     test_repo_url_reaches_licence_files_python()
     test_repo_url_reaches_licence_files_rust()
     test_community_files_python()

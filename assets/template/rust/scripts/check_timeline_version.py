@@ -18,6 +18,9 @@ def known_versions(source: str) -> dict[str, set[tuple[int, int]]]:
     if not table:
         return {}
     rows = re.findall(r'"(rv-[a-z]+)",\s*&\[(.*?)\]', table.group(0), re.S)
+    size = re.search(r";\s*(\d+)\]\s*=", table.group(0))
+    if not size or int(size[1]) != len(rows):
+        return {}  # a row in a form this script does not read must not look like a tool that is not in the table
     return {t: {(int(a), int(b)) for a, b in re.findall(r"\((\d+), (\d+)\)", v)} for t, v in rows}
 
 

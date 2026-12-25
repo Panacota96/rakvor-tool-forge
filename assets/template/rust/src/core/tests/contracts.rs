@@ -117,6 +117,7 @@ fn every_file_names_a_format_of_the_page() {
         }
         let v: Value = serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap();
         let schema = v["schema"].as_str().unwrap_or_default();
+        assert!(!schema.is_empty(), "{rel} names no format");
         assert!(
             page.contains(&format!("`{schema}`")),
             "{rel}: {schema:?} is not on the page"
