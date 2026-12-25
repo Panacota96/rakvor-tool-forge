@@ -24,6 +24,8 @@ flowchart LR
   to other code. `.github/dependabot.yml` proposes updates weekly; the validator warns about a floating tag.
   Downloaded tools (actionlint) have a fixed version and a SHA-256 check; never pipe a download into a shell.
 - Every checkout sets `persist-credentials: false`; a step that needs the token gets it through its own `env`.
+- `timeline-version.yml` checks release pull requests only: the published RV Timeline must know the version that is
+  about to be released, or it would leave that tool's runs out of every timeline.
 - `advisories.yml` runs the advisory check daily on `main`, so a new advisory shows there before it blocks a PR.
   GitHub disables schedules in public repositories after 60 days without activity.
 - Lockfiles enforced: `cargo … --locked`, `uv sync --locked`.

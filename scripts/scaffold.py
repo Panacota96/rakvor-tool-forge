@@ -59,6 +59,8 @@ def template_dir(profile: str) -> Path:
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
         tar.extractall(dest, filter="data")
     return dest
+# Written by the real tools and fingerprinted (tests/contracts/files.sha256): copied as they are, names included.
+VERBATIM = ("tests/contracts/", "docs/contracts.md", "scripts/check_timeline_version.py")
 SKIP_DIRS = {"target", ".venv", "dist", "build", "__pycache__", ".git", "rakvor-out", "out", ".pytest_cache", ".ruff_cache"}
 TEXT_SUFFIXES = {".rs", ".toml", ".py", ".md", ".json", ".yml", ".yaml", ".iss", ".ps1", ".sh", ".css", ".html", ".txt", ".lock",
                  ".gitignore", ".gitattributes", ""}
@@ -108,14 +110,15 @@ def main() -> int:
         rel = path.relative_to(src)
         if any(part in SKIP_DIRS for part in rel.parts[:-1]) or (path.is_dir() and path.name in SKIP_DIRS):
             continue
-        new_rel = Path(*[part.replace(REF["module"], module).replace(REF["name"], a.name) for part in rel.parts])
+        verbatim = (rel.as_posix() + "/").startswith(VERBATIM)
+        new_rel = rel if verbatim else Path(*[part.replace(REF["module"], module).replace(REF["name"], a.name) for part in rel.parts])
         target = dest / new_rel
         if path.is_dir():
             target.mkdir(parents=True, exist_ok=True)
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         renamed += new_rel != rel
-        if is_text(path) and "evidence" not in rel.parts:
+        if is_text(path) and "evidence" not in rel.parts and not verbatim:
             text = path.read_text(encoding="utf-8")
             new = text
             licence_repo = [(LICENCE_REPO, repo)] if a.repo_url and rel in LICENCE_FILES else []

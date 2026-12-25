@@ -5,7 +5,8 @@
     then one altered result and altered evidence
 
 It checks content, not only that a tool ran: a known date of each piece of evidence must reach the timeline under its
-evidence id, and every finding of every tool must reach the report. Python standard library only. The evidence is
+evidence id, and every finding of the six analysis tools must reach the
+report with its severity. Python standard library only. The evidence is
 invented: a message written here and the samples that come with the releases.
 
 Usage: python scripts/suite_test.py --bin DIR [--work DIR]
@@ -13,7 +14,8 @@ Usage: python scripts/suite_test.py --bin DIR [--work DIR]
               subfolder, with its examples/sample
   --work DIR  new or empty folder to work in (default: a temporary one)
 Exit code 0 when every step holds, 1 otherwise. A tool that is missing is a failure.
-Not covered: the desktop windows and the timestamp service (switched off here).
+Not covered: the desktop windows, the timestamp service (switched off here), and how Hub finds installed tools (it is
+given their paths).
 """
 
 from __future__ import annotations
@@ -96,12 +98,12 @@ def lines(path: Path) -> list[dict]:
 
 
 def findings_of_runs(s: Suite, case: Path) -> Counter:
-    """(evidence id, code) of every finding in the tools' own technical reports."""
+    """(evidence id, code, severity) of every finding in the tools' own technical reports."""
     found: Counter = Counter()
     for tool, *_ in ANALYSES:
         for f in (s.last_run(case, tool) / "reports" / "items").glob("*/technical.json"):
             d = load(f)
-            found.update((d["item"]["evidence_id"], x["code"]) for x in d["findings"])
+            found.update((d["item"]["evidence_id"], x["code"], x["severity"]) for x in d["findings"])
     return found
 
 
@@ -157,10 +159,10 @@ def the_way_of_a_case(s: Suite) -> None:
     if not s.check("Report is assembled from every run", code in (0, 3) and f"verified {runs + 1}, excluded 0" in out, out):
         return
     report = load(s.last_run(case, "rv-report") / "reports" / "expert-report.json")
-    quoted = Counter((item["evidence_id"], f["code"]) for item in report["results"] for entry in item["entries"]
+    quoted = Counter((item["evidence_id"], f["code"], f["severity"]) for item in report["results"] for entry in item["entries"]
                      for f in entry["findings"])
     found = findings_of_runs(s, case)
-    s.check("at least five of the samples have findings", len({i for i, _ in found}) >= 5, str(found))
+    s.check("at least five of the samples have findings", len({i for i, _, _ in found}) >= 5, str(found))
     s.check("Report quotes every finding under its evidence id", not found - quoted, f"missing: {found - quoted}")
     total = load(built / "statistics.json")["timeline"]["events"]
     shown = find_key(report["timeline"], "events", lambda d: "runs_excluded" in d)
@@ -176,9 +178,11 @@ def the_way_of_a_case(s: Suite) -> None:
     for tool in CASE_TOOLS[:-1]:
         hub += ["--tool-exe", f"{tool}={s.programs[tool]}"]
     code, out = s.run("rv-hub", *hub)
-    codes = load(s.last_run(case, "rv-hub") / "reports" / "statistics.json")["findings_by_code"]
+    figures = load(s.last_run(case, "rv-hub") / "reports" / "statistics.json")
+    codes, agreed = figures["findings_by_code"], find_key(figures, "crosscheck_agreed", lambda d: True)
     wrong = {"TOOL_VERIFY_DISAGREES", "CROSSCHECK_UNAVAILABLE", "RUN_OUTPUT_CHANGED"} & set(codes)
-    s.check("Hub and each run's own tool agree", code in (0, 3) and not wrong, f"{codes}\n{out}")
+    s.check("Hub and each run's own tool agree", code in (0, 3) and not wrong and agreed == runs + 2,
+            f"agreed {agreed} of {runs + 2}, {codes}\n{out}")
 
     # 7. One altered result: every tool says so, and neither Timeline nor Report uses it.
     altered = s.last_run(case, "rv-mailauth")
@@ -240,8 +244,12 @@ def main() -> int:
         for t in programs:
             code, out = s.run(t, "--version")
             tag = programs[t].parent / "RELEASE"  # written by the workflow: the release the program came from
-            want = tag.read_text(encoding="utf-8").strip().lstrip("v") if tag.is_file() else ""
-            s.check(f"{t} starts: {out.strip()}", code == 0 and out.startswith(t) and want in out, f"{out} / {want}")
+            want = tag.read_text(encoding="utf-8").strip().lstrip("v") if tag.is_file() else None
+            s.check(f"{t} starts: {out.strip()}", code == 0 and out.split()[:1] == [t], out)
+            if want is None:
+                print(f"note  {t}: version not compared with its release (no RELEASE file next to it)")
+            else:
+                s.check(f"{t} is the version of its release", out.split()[1:2] == [want], f"{out} instead of {want}")
         the_way_of_a_case(s)
     print(f"FAILED: {len(s.failed)}" if s.failed else "all steps held")
     return 1 if s.failed else 0

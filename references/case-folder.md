@@ -1,5 +1,8 @@
 # Case folder: linking Rakvor tools into one toolkit
 
+The list of all formats between the tools, who writes and who reads each, is [contracts.md](../assets/template/rust/docs/contracts.md), with a
+sample case that every tool tests. This page explains the case folder itself.
+
 Every Rakvor tool can work alone (`--out DIR`). In a real engagement the tools share **one case folder**: the
 intake tool (rv-hashinv) registers the evidence once; every later tool (rv-pdfauth, …) re-verifies each file
 against that registry before analysing it and links its own audit chain to the case. A reviewer can then follow
@@ -123,7 +126,8 @@ is never extended), reloads the registry (intake), then writes. The lock is not 
 
 `verify-case <CASE>` (every tool has it): case log chain starting with `case_created`, `case.json` digest, registry
 digest, each announced run's audit chain and timestamp tokens, `case_linked` → `run_started`, and that the audit head
-recorded at `run_finished` is entry #`audit_entries` of the run's audit (only `timestamp_obtained` may follow it).
+recorded at `run_finished` is entry #`audit_entries` of the run's audit (only `timestamp_obtained` may follow it), and
+that every output a run recorded still has its digest.
 Exit 0 (warnings: run without `run_finished`, run folder not announced) / 3 broken / 1 not a case folder.
 
 `verify-case <CASE> --rehash` (default off) also re-hashes every registered item still reachable at its registered

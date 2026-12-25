@@ -1,5 +1,8 @@
 # CLI contract
 
+The formats that the commands read and write, and what a caller may conclude from an exit code, are in
+[contracts.md](../assets/template/rust/docs/contracts.md), the same page in every tool.
+
 Every Rakvor CLI behaves the same way, so examiners learn it once and scripts keep working across tools.
 
 ## Commands
