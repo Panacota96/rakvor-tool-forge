@@ -1,4 +1,4 @@
-//! The sample case in `tests/contracts/case` was written by RV HashInv, RV MailAuth and RV Timeline. Every Rakvor tool
+//! The sample case in `tests/contracts/case` was written by three different Rakvor tools. Every Rakvor tool
 //! has the same copy and reads it with its own code (docs/contracts.md): a change that would break another tool fails
 //! here first. Shared file: only the crate name differs between the repositories.
 
@@ -52,7 +52,12 @@ fn the_samples_are_the_same_in_every_tool() {
     let mut found: BTreeMap<String, String> = files(&root)
         .into_iter()
         .filter(|(rel, _)| rel != "files.sha256")
-        .map(|(rel, p)| (rel, hash_bytes(&std::fs::read(p).unwrap(), HashAlgo::Sha256)))
+        .map(|(rel, p)| {
+            (
+                rel,
+                hash_bytes(&std::fs::read(p).unwrap(), HashAlgo::Sha256),
+            )
+        })
         .collect();
     // The page that explains them.
     root.pop();
@@ -73,7 +78,10 @@ fn a_case_written_by_other_tools_verifies() {
     let d = tempfile::tempdir().unwrap();
     let v = verify_case(&copy_of_the_case(d.path()));
     assert_eq!(v.problems, Vec::<String>::new());
-    assert_eq!((v.case_id.as_str(), v.registry_items, v.runs), ("SAMPLE-1", 1, 3));
+    assert_eq!(
+        (v.case_id.as_str(), v.registry_items, v.runs),
+        ("SAMPLE-1", 1, 3)
+    );
     assert!(v.outputs_recorded > 0 && v.outputs_verified == v.outputs_recorded);
 }
 
