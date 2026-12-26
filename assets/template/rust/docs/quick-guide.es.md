@@ -243,6 +243,8 @@ que se hayan quitado las últimas entradas. La revocación del certificado de la
    OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified: D:\cases\CASE-2026-014
        outputs: 38 verified of 38 recorded by the runs' audit logs
        re-hashed 3 of 3 registered items: 3 match the registry
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Qué escribe:** nada. Solo lee.
@@ -251,7 +253,11 @@ que se hayan quitado las últimas entradas. La revocación del certificado de la
 log de auditoría de cada ejecución y las salidas registradas están intactos. Las advertencias (por ejemplo, una
 ejecución todavía en curso) se imprimen pero no hacen fallar la verificación. `--rehash` vuelve a leer cada archivo
 registrado; un archivo no accesible desde este equipo es una advertencia. Un archivo que difiere del registro es un
-problema. `BROKEN` (código de salida 3) lista cada verificación fallida. El código de salida 1 significa que la
+problema. También es un problema una carpeta de ejecución que el log del caso no anuncia, o una ejecución terminada
+cuyo final falta allí. Los elementos registrados en una ruta de red se nombran, no se abren, salvo que añada
+`--allow-network-paths`: esa ruta la escribió quien creó el caso. Añada
+`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una
+advertencia. `BROKEN` (código de salida 3) lista cada verificación fallida. El código de salida 1 significa que la
 carpeta no es una carpeta de caso (no tiene `case.json`).
 
 ## Tarea 5: agregar el sello de tiempo después de trabajar sin red

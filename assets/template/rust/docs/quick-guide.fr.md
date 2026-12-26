@@ -246,6 +246,8 @@ vérifiée.
    OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified: D:\cases\CASE-2026-014
        outputs: 38 verified of 38 recorded by the runs' audit logs
        re-hashed 3 of 3 registered items: 3 match the registry
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **Ce qu'il écrit :** rien. Il se contente de lire.
@@ -254,7 +256,11 @@ vérifiée.
 éléments, le journal d'audit de chaque exécution et les sorties consignées sont intacts. Les avertissements (par
 exemple une exécution encore en cours) sont affichés mais ne font pas échouer la vérification. `--rehash` relit chaque
 fichier enregistré ; un fichier inaccessible depuis ce poste est un avertissement. Un fichier qui diffère du registre
-est un problème. `BROKEN` (code de sortie 3) liste chaque vérification échouée. Le code de sortie 1 signifie que le
+est un problème. Un dossier d'exécution que le journal de l'affaire n'annonce pas, ou une exécution terminée
+dont la fin y manque, est aussi un problème. Les éléments enregistrés sur un chemin réseau sont nommés, pas ouverts,
+sauf si vous ajoutez `--allow-network-paths` : ce chemin a été écrit par la personne qui a créé l'affaire. Ajoutez
+`--tsa-ca <fichier de CA>` pour vérifier aussi qui a émis les horodatages ; sans lui, c'est un
+avertissement. `BROKEN` (code de sortie 3) liste chaque vérification échouée. Le code de sortie 1 signifie que le
 dossier n'est pas un dossier d'affaire (pas de `case.json`).
 
 ## Tâche 5 : ajouter l'horodatage après un travail hors ligne

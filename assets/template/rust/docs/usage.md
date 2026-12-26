@@ -129,6 +129,10 @@ OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified:
 A file that differs is listed as `E0002 <path>: sha256 differs from the registry (registered …, now …)` and the
 exit code is 3; a file not reachable from this workstation is a warning, not a failure.
 
+A path on a network share was written by whoever created the case, so no tool opens it by itself. `verify-case`
+names it and opens it only with `--allow-network-paths`. A run that takes its evidence from the registry stops and
+says which item it is: add that file, or its folder, to the inputs.
+
 ### 2.4 The same from the desktop app
 
 Start **RV HashInv**, fill **Case folder** in section 1 (and **Case ID** plus the custody form's jurisdiction for a
@@ -322,9 +326,10 @@ rv-hashinv verify-log D:\cases\CASE-2026-014\runs\rv-hashinv\20261021T154339Z-6e
 #     not re-hashed: logs/timestamp-00022.tsr (RFC 3161 token: checked by the timestamp verification)
 ```
 
-The last line says what vouches for the length of the log. A standalone run with a timestamp prints
+The last line says what vouches for the length of the log. A standalone run with a timestamp and `--tsa-ca` prints
 `truncation: entries up to #22 are anchored by the RFC 3161 timestamp (timestamp-00022.json); 3 entries after it
-(timestamp_obtained, statistics_report_written, run_finished) cannot be proven complete`; a standalone run without
+(timestamp_obtained, statistics_report_written, run_finished) cannot be proven complete`; without `--tsa-ca` it prints
+`truncation not excluded`, because anyone can make a timestamp; a standalone run without
 a timestamp prints `truncation not detectable without a timestamp or case record`. A log shorter than its
 timestamp or case record is `BROKEN` (`truncated: …`, exit 3).
 

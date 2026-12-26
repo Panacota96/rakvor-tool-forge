@@ -236,6 +236,8 @@ TSA certificate is never checked.
    OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified: D:\cases\CASE-2026-014
        outputs: 38 verified of 38 recorded by the runs' audit logs
        re-hashed 3 of 3 registered items: 3 match the registry
+       final case-log entry: #4 9f2c…
+       note: a case whose logs were all rewritten, or cut at the end with their run folders, cannot be told from an original: compare the final hash with a copy kept elsewhere
    ```
 
 **What it writes:** nothing. It only reads.
@@ -243,8 +245,11 @@ TSA certificate is never checked.
 **How to read the result:** `OK` (exit code 0) means that the case log, the registry, every run's audit log and
 the runs' recorded outputs are intact. Warnings (for example a run still in progress) are printed but do not fail
 the check. `--rehash` reads each registered file again; a file that is not reachable from this PC is a warning. A file
-that differs from the registry is a problem. `BROKEN` (exit code 3) lists each failed check. Exit code 1 means that
-the folder is not a case folder (no `case.json`).
+that differs from the registry is a problem. A run folder that the case log does not announce, or a finished run whose end
+is missing there, is a problem too. Items registered on a network path are named, not opened, unless you add
+`--allow-network-paths`: whoever made the case wrote that path. Add
+`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning.
+`BROKEN` (exit code 3) lists each failed check. Exit code 1 means that the folder is not a case folder (no `case.json`).
 
 ## Task 5: Add the timestamp after offline work
 
