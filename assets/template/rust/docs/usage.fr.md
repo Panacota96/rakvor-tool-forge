@@ -138,6 +138,10 @@ OK  case CASE-2026-014: 4 case-log entries, 3 registered items, 1 runs verified:
 Un fichier qui diffère est listé sous la forme `E0002 <path>: sha256 differs from the registry (registered …, now …)`
 et le code de sortie est 3 ; un fichier inaccessible depuis ce poste est un avertissement, pas un échec.
 
+Un chemin sur un partage réseau a été écrit par la personne qui a créé l'affaire : aucun outil ne l'ouvre de lui-même.
+`verify-case` le nomme et ne l'ouvre qu'avec `--allow-network-paths`. Une exécution qui prend ses éléments dans le
+registre s'arrête et indique lequel est concerné : ajoutez ce fichier, ou son dossier, aux entrées.
+
 ### 2.4 La même chose depuis l'application de bureau
 
 Lancez **RV HashInv**, renseignez **Dossier de l'affaire** dans la section 1 (ainsi que la **Référence du dossier** et
@@ -337,9 +341,11 @@ rv-hashinv verify-log D:\cases\CASE-2026-014\runs\rv-hashinv\20261021T154339Z-6e
 #     not re-hashed: logs/timestamp-00022.tsr (RFC 3161 token: checked by the timestamp verification)
 ```
 
-La ligne `truncation:` indique ce qui garantit la longueur du journal. Une exécution seule avec horodatage affiche
+La ligne `truncation:` indique ce qui garantit la longueur du journal. Une exécution seule avec horodatage et
+`--tsa-ca` affiche
 `truncation: entries up to #22 are anchored by the RFC 3161 timestamp (timestamp-00022.json); 3 entries after it
-(timestamp_obtained, statistics_report_written, run_finished) cannot be proven complete` ; une exécution seule sans
+(timestamp_obtained, statistics_report_written, run_finished) cannot be proven complete` ; sans `--tsa-ca` elle affiche
+`truncation not excluded`, car n'importe qui peut créer un horodatage ; une exécution seule sans
 horodatage affiche `truncation not detectable without a timestamp or case record`. Un journal plus court que ne
 l'indiquent son horodatage ou la trace de l'affaire est `BROKEN` (`truncated: …`, sortie 3).
 
