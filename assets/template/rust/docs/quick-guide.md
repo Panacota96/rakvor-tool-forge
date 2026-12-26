@@ -248,8 +248,8 @@ the check. `--rehash` reads each registered file again; a file that is not reach
 that differs from the registry is a problem. A run folder that the case log does not announce, or a finished run whose end
 is missing there, is a problem too. Items registered on a network path are named, not opened, unless you add
 `--allow-network-paths`: whoever made the case wrote that path. Add
-`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning. `BROKEN` (exit code 3) lists each failed check. Exit code 1 means that
-the folder is not a case folder (no `case.json`).
+`--tsa-ca <CA bundle>` to check who issued the timestamps too; without it, that is a warning.
+`BROKEN` (exit code 3) lists each failed check. Exit code 1 means that the folder is not a case folder (no `case.json`).
 
 ## Task 5: Add the timestamp after offline work
 

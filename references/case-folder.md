@@ -124,11 +124,29 @@ is never extended), reloads the registry (intake), then writes. The lock is not 
 6. At the end: `run_finished` appended to the case log under the lock, with the final audit head read back from
    disk (also after a cancel or a failure).
 
-`verify-case <CASE>` (every tool has it): case log chain starting with `case_created`, `case.json` digest, registry
+`verify-case <CASE>` (every tool has it) checks: case log chain starting with `case_created`, `case.json` digest, registry
 digest, each announced run's audit chain and timestamp tokens, `case_linked` → `run_started`, and that the audit head
 recorded at `run_finished` is entry #`audit_entries` of the run's audit (only `timestamp_obtained` may follow it), and
-that every output a run recorded still has its digest.
-Exit 0 (warnings: run without `run_finished`, run folder not announced) / 3 broken / 1 not a case folder.
+that every output a run recorded still has its digest. Exit 0 intact, warnings allowed / 3 broken / 1 not a case folder.
+
+The Rust template also reports these as **problems** (exit 3). Keep them: each one is a way to change a case without
+breaking a hash chain.
+
+- The registry, the case log and the log of the run that registered an item do not agree, in either direction. An
+  intake run therefore needs `run_started` in the case log, its folder, and one `item_hashed` and one
+  `evidence_registered` entry for each item in its own log.
+- A run folder that the case log does not announce.
+- A run whose own log ends with `run_finished` while the case log has none. A run still in progress is a warning.
+- A `run_dir` that is not that run's folder in the case, or a link on the way. A link is never followed.
+- A `logs/review.jsonl` that was edited or belongs to another run.
+
+Warnings: a file in `reports/` or `logs/` that the audit log does not record, `registry.csv` that differs from
+`registry.json`, a timestamp whose authority was not checked (`--tsa-ca FILE` checks it), an item on a network path
+(opened only with `--rehash --allow-network-paths`) and an item on a device path (never opened). The full table is in
+the template's `docs/case-folder.md`.
+
+**Python template: limit.** It still has the earlier checks: an unannounced run folder and a finished run without
+`run_finished` are warnings, and the other points of this list are not checked. Check such a case with a Rust tool too.
 
 `verify-case <CASE> --rehash` (default off) also re-hashes every registered item still reachable at its registered
 path, with the entry's own algorithms (≤ 2, standard order), and compares the digests with the registry. A path
@@ -150,11 +168,12 @@ evidence copies are on the reviewing workstation; otherwise an analysis run does
 Static: `docs/case-folder.md`, case/registry schemas, the case findings worded in en/es/fr, `CASE_ROLE` constant
 present and equal to `.forge.json` `case_role`. With `--run`: `--case-dir`/`--evidence` documented,
 `verify-case` exists; a case run on a copy of the sample (intake: the tool registers it; analysis: the validator
-pre-creates case.json, registry and case log itself, independently of the tool) produces `case.json`, a case log
+pre-creates a complete intake run itself, independently of the tool: case.json, registry, case log and the run's log) produces `case.json`, a case log
 that verifies with an independent re-implementation (chain, digests, run links), `run_started, case_linked` at the
 top of the run audit, registrations (intake) or matching verifications (analysis), evidence ids in reports,
 `verify-case` exit 0; analysis: a modified copy → `EVIDENCE_HASH_MISMATCH_WITH_CASE` (exit 3); an edited case log →
-`verify-case` exit 3 and the tool refuses to extend it.
+`verify-case` exit 3 and the tool refuses to extend it; Rust, analysis: the same case without the entry that announces
+the intake run → `verify-case` exit 3.
 
 ## Why this design (for the admissibility documents)
 

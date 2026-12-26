@@ -259,7 +259,8 @@ fichier enregistré ; un fichier inaccessible depuis ce poste est un avertisseme
 est un problème. Un dossier d'exécution que le journal de l'affaire n'annonce pas, ou une exécution terminée
 dont la fin y manque, est aussi un problème. Les éléments enregistrés sur un chemin réseau sont nommés, pas ouverts,
 sauf si vous ajoutez `--allow-network-paths` : ce chemin a été écrit par la personne qui a créé l'affaire. Ajoutez
-`--tsa-ca <fichier de CA>` pour vérifier aussi qui a émis les horodatages ; sans lui, c'est un avertissement. `BROKEN` (code de sortie 3) liste chaque vérification échouée. Le code de sortie 1 signifie que le
+`--tsa-ca <fichier de CA>` pour vérifier aussi qui a émis les horodatages ; sans lui, c'est un
+avertissement. `BROKEN` (code de sortie 3) liste chaque vérification échouée. Le code de sortie 1 signifie que le
 dossier n'est pas un dossier d'affaire (pas de `case.json`).
 
 ## Tâche 5 : ajouter l'horodatage après un travail hors ligne

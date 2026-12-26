@@ -256,7 +256,8 @@ registrado; un archivo no accesible desde este equipo es una advertencia. Un arc
 problema. También es un problema una carpeta de ejecución que el log del caso no anuncia, o una ejecución terminada
 cuyo final falta allí. Los elementos registrados en una ruta de red se nombran, no se abren, salvo que añada
 `--allow-network-paths`: esa ruta la escribió quien creó el caso. Añada
-`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una advertencia. `BROKEN` (código de salida 3) lista cada verificación fallida. El código de salida 1 significa que la
+`--tsa-ca <archivo de CA>` para comprobar también quién emitió los sellos de tiempo; sin él, es una
+advertencia. `BROKEN` (código de salida 3) lista cada verificación fallida. El código de salida 1 significa que la
 carpeta no es una carpeta de caso (no tiene `case.json`).
 
 ## Tarea 5: agregar el sello de tiempo después de trabajar sin red

@@ -60,7 +60,7 @@ def template_dir(profile: str) -> Path:
         tar.extractall(dest, filter="data")
     return dest
 # Written by the real tools and fingerprinted (tests/contracts/files.sha256): copied as they are, names included.
-VERBATIM = ("tests/contracts/", "docs/contracts.md", "scripts/check_timeline_version.py")
+VERBATIM = ("tests/contracts/", "docs/contracts.md", "scripts/check_timeline_version.py", "src/core/src/casepath.rs")
 SKIP_DIRS = {"target", ".venv", "dist", "build", "__pycache__", ".git", "rakvor-out", "out", ".pytest_cache", ".ruff_cache"}
 TEXT_SUFFIXES = {".rs", ".toml", ".py", ".md", ".json", ".yml", ".yaml", ".iss", ".ps1", ".sh", ".css", ".html", ".txt", ".lock",
                  ".gitignore", ".gitattributes", ""}

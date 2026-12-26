@@ -682,14 +682,14 @@ def case_input_checks(root: Path, base: list[str], command: str, forge: dict, r:
         r.add("nothing outside the tool's own run folder and the case log changed", before == after,
               ", ".join(str(k) for k in set(before) ^ set(after) | {k for k in before if before.get(k) != after.get(k)})[:300])
         v = run_cli(root, base, "verify-case", case)
-        r.add("`verify-case` accepts the case (exit 0)", v.returncode == 0, (v.stdout + v.stderr)[-300:])
+        r.add("`verify-case` accepts the case (exit 0)", v.returncode == 0, said(v))
         broken = sample_case_copy(root, forge, Path(tmp) / "BROKEN")
         log = broken / "case-log.jsonl"
         lines = read(log).splitlines(keepends=True)
         lines[0] = lines[0].replace('"case_id":"', '"case_id":"X', 1) if '"case_id":"' in lines[0] else lines[0].replace('"seq":0', '"seq":0 ', 1)
         log.write_text("".join(lines), encoding="utf-8")
         b = run_cli(root, base, "verify-case", broken)
-        r.add("`verify-case` detects an edited case log (exit 3)", b.returncode == 3, (b.stdout + b.stderr)[-300:])
+        r.add("`verify-case` detects an edited case log (exit 3)", b.returncode == 3, said(b))
         n_runs = len(list(broken.glob("runs/*/*")))
         x = run_cli(root, base, command, "--case-dir", broken, "--progress", "none", "-o", Path(tmp) / "out-broken")
         r.add("a broken case is never extended (exit 3, no new run folder)", x.returncode == 3 and len(list(broken.glob("runs/*/*"))) == n_runs,
@@ -697,6 +697,14 @@ def case_input_checks(root: Path, base: list[str], command: str, forge: dict, r:
 
 
 # ---------------------------------------------------------------- case folder (independent re-implementation)
+
+VALIDATOR = "forge-validator"  # the intake tool that the pre-created case names
+
+
+def said(p) -> str:
+    """The start of what `verify-case` printed: the problems come first, the summary last."""
+    return (p.stderr + p.stdout)[:600]
+
 
 def _canon(entry: dict) -> bytes:
     return json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -706,46 +714,75 @@ def _entries(path: Path) -> list[dict]:
     return [json.loads(line) for line in read(path).splitlines() if line.strip()]
 
 
-def write_case_with_registry(case: Path, files: list[Path], algos: tuple[str, ...] = ("sha256", "md5")) -> int:
+def _chain(run_id: str, now: str, rows: list[tuple], prev: str = GENESIS, first: int = 1) -> list[dict]:
+    """Hash-chained log entries from (action, item, details) rows."""
+    out = []
+    for seq, (action, item, details) in enumerate(rows, first):
+        e = {"seq": seq, "ts_utc": now, "run_id": run_id, "actor": "validator", "action": action, "details": details,
+             "prev_entry_hash": prev}
+        if item is not None:
+            e["item"] = item
+        e["entry_hash"] = prev = hashlib.sha256(_canon(e)).hexdigest()
+        out.append(e)
+    return out
+
+
+def write_case_with_registry(case: Path, files: list[Path], algos: tuple[str, ...] = ("sha256", "md5"), announced: bool = True) -> int:
     """Pre-creates a case the way an intake tool would (for analysis-role projects), written independently of the
-    tool: case.json, evidence/registry.json + .csv and a hash-chained case log (case_created, evidence_registered).
-    Returns the number of registered items."""
+    tool: case.json, evidence/registry.json + .csv, a hash-chained case log (case_created, run_started,
+    evidence_registered, run_finished) and the audit log of the intake run it names. `announced=False` leaves the
+    run out of the case log. Returns the number of registered items."""
     from datetime import datetime, timezone
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     (case / "evidence").mkdir(parents=True, exist_ok=True)
     pretty = lambda v: (json.dumps(v, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")  # noqa: E731
-    who = {"tool": "forge-validator", "version": "1", "run_id": "VALIDATOR-INTAKE", "actor": "validator"}
-    case_json = pretty({"schema": "rakvor.case/1", "case_id": "VALIDATE-CASE", "jurisdiction": "co", "created_utc": now, "created_by": who})
+    # Bytes, not text: the files are the same on Windows and Linux.
+    jsonl = lambda es: "".join(json.dumps(e, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n" for e in es).encode("utf-8")  # noqa: E731
+    run_id, run_dir = "VALIDATOR-INTAKE", f"runs/{VALIDATOR}/VALIDATOR-INTAKE"
+    tool = {"tool": VALIDATOR, "version": "1"}
+    case_json = pretty({"schema": "rakvor.case/1", "case_id": "VALIDATE-CASE", "jurisdiction": "co", "created_utc": now,
+                        "created_by": {**tool, "run_id": run_id, "actor": "validator"}})
     (case / "case.json").write_bytes(case_json)
     items = []
     for n, f in enumerate(sorted(files, key=str), 1):
+        # The run's audit log: run_started, case_linked, then one item_hashed for each file (entry 2 + n).
         items.append({"evidence_id": f"E{n:04d}", "path": os.path.normpath(os.path.abspath(f)), "size": f.stat().st_size,
                       "hashes": {a: file_digest(f, a) for a in algos},
-                      "registered_by": {"tool": "forge-validator", "version": "1", "run_id": "VALIDATOR-INTAKE", "audit_seq": 0},
-                      "registered_utc": now})
+                      "registered_by": {**tool, "run_id": run_id, "audit_seq": 2 + n}, "registered_utc": now})
+    ids = [i["evidence_id"] for i in items]
     reg = pretty({"schema": "rakvor.registry/1", "items": items})
+    reg_digest = hashlib.sha256(reg).hexdigest()
     (case / "evidence" / "registry.json").write_bytes(reg)
     cols = [a for a in ("md5", "sha1", "sha256", "sha512", "sha3-256", "blake3") if a in algos]
-    (case / "evidence" / "registry.csv").write_text(
+    (case / "evidence" / "registry.csv").write_bytes((
         "evidence_id,path,size," + ",".join(cols) + ",run_id\n" +
-        "".join(f"{i['evidence_id']},{i['path']},{i['size']}," + ",".join(i["hashes"][a] for a in cols) + ",VALIDATOR-INTAKE\n" for i in items),
-        encoding="utf-8")
-    prev, lines = GENESIS, []
-    for seq, (action, details) in enumerate([
-        ("case_created", {"case_id": "VALIDATE-CASE", "jurisdiction": "co", "schema": "rakvor.case/1",
-                          "case_json_sha256": hashlib.sha256(case_json).hexdigest(), "registry_sha256": None,
-                          "tool": "forge-validator", "version": "1"}),
-        ("evidence_registered", {"tool": "forge-validator", "version": "1", "evidence_ids": [i["evidence_id"] for i in items],
-                                 "added": [i["evidence_id"] for i in items], "registry_items": len(items),
-                                 "registry_sha256": hashlib.sha256(reg).hexdigest()}),
-    ], 1):
-        e = {"seq": seq, "ts_utc": now, "run_id": "VALIDATOR-INTAKE", "actor": "validator", "action": action,
-             "details": details, "prev_entry_hash": prev}
-        e["entry_hash"] = hashlib.sha256(_canon(e)).hexdigest()
-        prev = e["entry_hash"]
-        lines.append(json.dumps(e, sort_keys=True, separators=(",", ":"), ensure_ascii=False))
-    (case / "case-log.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        "".join(f"{i['evidence_id']},{i['path']},{i['size']}," + ",".join(i["hashes"][a] for a in cols) + f",{run_id}\n" for i in items)
+    ).encode("utf-8"))
+    log = _chain(run_id, now, [
+        ("case_created", None, {"case_id": "VALIDATE-CASE", "jurisdiction": "co", "schema": "rakvor.case/1",
+                                "case_json_sha256": hashlib.sha256(case_json).hexdigest(), "registry_sha256": None, **tool}),
+        *([("run_started", None, {**tool, "role": "intake", "frontend": "cli", "run_dir": run_dir, "evidence_ids": []})] if announced else []),
+        ("evidence_registered", None, {**tool, "evidence_ids": ids, "added": ids, "registry_items": len(items),
+                                       "registry_sha256": reg_digest}),
+    ])
+    audit = _chain(run_id, now, [
+        ("run_started", None, {**tool, "case_id": "VALIDATE-CASE"}),
+        ("case_linked", None, {"case_id": "VALIDATE-CASE", "case_created": True, "role": "intake", "run_dir": run_dir,
+                               "case_log_seq_at_start": 2, "case_log_head_at_start": log[1]["entry_hash"]}),
+        *(("item_hashed", i["path"], {"index": n, "bytes_read": i["size"], "hashes": i["hashes"]}) for n, i in enumerate(items, 1)),
+        *(("evidence_registered", i["path"], {"index": n, "evidence_id": i["evidence_id"], "new": True, "case_log_seq": len(log),
+                                              "registry_sha256": reg_digest}) for n, i in enumerate(items, 1)),
+        ("run_finished", None, {"cancelled": False, "items": len(items)}),
+    ])
+    log += [] if not announced else _chain(run_id, now, [
+        ("run_finished", None, {**tool, "run_dir": run_dir, "status": "completed", "timestamp_status": "off",
+                                "audit_entries": len(audit), "audit_head": audit[-1]["entry_hash"]}),
+    ], log[-1]["entry_hash"], len(log) + 1)
+    logs = case / run_dir / "logs"
+    logs.mkdir(parents=True)
+    (logs / "audit.jsonl").write_bytes(jsonl(audit))
+    (case / "case-log.jsonl").write_bytes(jsonl(log))
     return len(items)
 
 
@@ -808,7 +845,8 @@ def case_checks(root: Path, base: list[str], command: str, evidence: Path, forge
         r.add("case.json written (schema rakvor.case/1)", cj.get("schema") == "rakvor.case/1" and cj.get("case_id") == "VALIDATE-CASE")
         probs = case_problems(case) if (case / "case-log.jsonl").is_file() else ["case-log.jsonl missing"]
         r.add("case log, registry digest and run links verify (independent re-implementation)", not probs, "; ".join(probs[:4]))
-        audits = sorted(case.glob("runs/*/*/logs/audit.jsonl"))
+        # The run of the project, not the intake run written here.
+        audits = sorted(p for p in case.glob("runs/*/*/logs/audit.jsonl") if p.parents[2].name != VALIDATOR)
         if not r.add("run written to <CASE>/runs/<tool>/<RUN-ID>/logs and reports", bool(audits) and (audits[-1].parent.parent / "reports").is_dir()):
             return
         actions = [json.loads(line).get("action") for line in read(audits[-1]).splitlines() if line.strip()]
@@ -828,12 +866,18 @@ def case_checks(root: Path, base: list[str], command: str, evidence: Path, forge
         missing_ids = [t.parent.name for t in techs if not json.loads(read(t) or "{}").get("item", {}).get("evidence_id")]
         r.add("reports carry the evidence id of each item", bool(techs) and not missing_ids, ", ".join(missing_ids[:5]))
         v = run_cli(root, base, "verify-case", case)
-        r.add("`verify-case` accepts the case (exit 0)", v.returncode == 0, (v.stdout + v.stderr)[-300:])
+        r.add("`verify-case` accepts the case (exit 0)", v.returncode == 0, said(v))
+        if role == "analysis" and forge.get("profile") == "rust":
+            gap = Path(tmp) / "GAP"
+            write_case_with_registry(gap, files, announced=False)
+            g = run_cli(root, base, "verify-case", gap)
+            r.add("`verify-case` detects evidence registered by a run that the case log does not announce (exit 3)",
+                  g.returncode == 3 and "does not announce" in g.stdout + g.stderr, said(g))
         if role == "analysis" and files:
             victim = sorted(files, key=str)[0]
             victim.write_bytes(victim.read_bytes() + b"tampered")
             t = run_cli(root, base, command, "--case-dir", case, "--progress", "none", *forge.get("sample_args", []))
-            audits2 = sorted(case.glob("runs/*/*/logs/audit.jsonl"), key=lambda p: p.stat().st_mtime)
+            audits2 = sorted((p for p in case.glob("runs/*/*/logs/audit.jsonl") if p.parents[2].name != VALIDATOR), key=lambda p: p.stat().st_mtime)
             text = read(audits2[-1]) if audits2 else ""
             r.add("analysis: a modified evidence copy gives EVIDENCE_HASH_MISMATCH_WITH_CASE (exit 3)",
                   t.returncode == 3 and "EVIDENCE_HASH_MISMATCH_WITH_CASE" in text, f"exit {t.returncode}")
@@ -842,7 +886,7 @@ def case_checks(root: Path, base: list[str], command: str, evidence: Path, forge
         log = broken / "case-log.jsonl"
         log.write_text(read(log).replace('"VALIDATE-CASE"', '"OTHER-CASE"', 1), encoding="utf-8")
         b = run_cli(root, base, "verify-case", broken)
-        r.add("`verify-case` detects an edited case log (exit 3)", b.returncode == 3, (b.stdout + b.stderr)[-300:])
+        r.add("`verify-case` detects an edited case log (exit 3)", b.returncode == 3, said(b))
         before = len(list(broken.glob("runs/*/*")))
         x = run_cli(root, base, command, "--case-dir", broken, "--progress", "none", *forge.get("sample_args", []))
         r.add("a broken case is never extended (exit 3, no new run folder)", x.returncode == 3 and len(list(broken.glob("runs/*/*"))) == before,
@@ -904,7 +948,7 @@ def trust_checks(root: Path, base: list[str], command: str, evidence: Path, r: R
             if log:
                 v = run_cli(root, base, "verify-log", log, env_extra=env)
                 r.add("`verify-log` validates the timestamp token", v.returncode == 0 and "timestamp" in (v.stdout + v.stderr).lower(),
-                      (v.stdout + v.stderr)[-300:])
+                      said(v))
             off = Path(tmp) / "off"
             if case_mode:
                 case2 = sample_case_copy(root, forge, Path(tmp) / "case-off")
