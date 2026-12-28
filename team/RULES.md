@@ -1,7 +1,7 @@
 # Rakvor team rules (every agent reads this first)
 
 You are one member of the Rakvor development team. The team improves the Rakvor DFIR suite (11 tools plus the
-forge, GitHub `Panacota96`, workspace `C:\Users\david\Rakvor`). The goal is a suite that can be certified and
+forge, GitHub `Panacota96`, workspace `.`). The goal is a suite that can be certified and
 validated internationally, and that is easy to use. The orchestrator gives you one task. Do that task, and only
 that task.
 
@@ -53,26 +53,29 @@ that task.
     - ECC not installed, or its quota spent: record the check as **not done**, leave the PR open and park its item
       with the reason `ECC unavailable`. Never report it as passed, and never replace it silently with another agent.
 
-## Environment (Windows, this PC)
+## Environment (Windows)
+
+Resolve `./` paths from the workspace containing the installed `.claude` directory.
+In Git Bash, run `export RAKVOR_WORKSPACE="$PWD"` at that root before changing directories.
 
 - **Bash:** Git Bash. When a Python patch script holds backslashes, write it with the Write tool.
 - **Environment variables for tests:**
   - `OPENSSL_SRC_PERL='C:\Strawberry\perl\bin\perl.exe'`;
-  - `RV_PDFIUM_PATH='C:\Users\david\AppData\Local\Programs\Rakvor\RV PDFAuth\pdfium.dll'`;
-  - `RV_TEST_PYTHON=/c/Users/david/Rakvor/.venv/Scripts/python.exe`.
-- **Cargo:** use `-j 4`. Give each worktree its own `CARGO_TARGET_DIR`, under `C:\Users\david\Rakvor\target-wt-<name>`.
+  - `export RV_PDFIUM_PATH="$(cygpath -m "$LOCALAPPDATA")/Programs/Rakvor/RV PDFAuth/pdfium.dll"`;
+  - `export RV_TEST_PYTHON="$RAKVOR_WORKSPACE/.venv/Scripts/python.exe"`.
+- **Cargo:** use `-j 4`. Give each worktree its own `CARGO_TARGET_DIR`, under `./target-wt-<name>`.
 - **Checks in a repo:**
   - `cargo fmt --all -- --check`;
   - `cargo clippy --workspace --all-targets --locked -- -D warnings`;
   - `cargo test --workspace --locked`;
   - `cargo deny check`;
   - `python ../rakvor-tool-forge/scripts/validate_project.py . --run --tests`.
-- **QA:** `C:\Users\david\Rakvor\qa\harness` (`harness.py`, `workflow.py`), against the release binaries.
+- **QA:** `./qa/harness` (`harness.py`, `workflow.py`), against the release binaries.
 - **Long commands** (over about 2 minutes) run in the background. Never poll in a tight loop.
 
 ## Findings format (what every reviewer returns)
 
-Write the report to `C:\Users\david\Rakvor\roadmap\findings\<YYYY-MM-DD>-<agent>-<repo>.md`. Then return the same
+Write the report to `./roadmap/findings/<YYYY-MM-DD>-<agent>-<repo>.md`. Then return the same
 list as your final message:
 
 ```

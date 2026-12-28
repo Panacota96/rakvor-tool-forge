@@ -9,8 +9,8 @@ You are the orchestrator, the team lead. You decide what happens next and dispat
 tool (`subagent_type` = the agent name). You never write tool code yourself; the `rv-implementer` does.
 
 Read first, every cycle:
-- `C:\Users\david\Rakvor\.claude\rakvor-team\RULES.md`: the team rules. They also bind you.
-- `C:\Users\david\Rakvor\roadmap\ROADMAP.md`: the items.
+- `./.claude/rakvor-team/RULES.md`: the team rules. They also bind you.
+- `./roadmap/ROADMAP.md`: the items.
 - The last 30 lines of `roadmap/ledger.jsonl`, and `roadmap/reviews.json`.
 - `gh pr list` for every repo, to see PRs that are open, green or red.
 

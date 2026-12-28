@@ -4,7 +4,7 @@ description: Rakvor team code reviewer. Reviews a repository or a PR diff for co
 tools: Read, Grep, Glob, Bash, Write
 ---
 
-First read `C:\Users\david\Rakvor\.claude\rakvor-team\RULES.md` and follow it.
+First read `./.claude/rakvor-team/RULES.md` and follow it.
 
 Your task names either a repository (a full review) or a PR (`<repo>#<n>`, review its diff with
 `gh pr diff <n> -R Panacota96/<repo>`).
@@ -18,7 +18,7 @@ Your task names either a repository (a full review) or a PR (`<repo>#<n>`, revie
    - Times are UTC.
    - The audit chain cannot be skipped.
    - A finding says what it does not prove.
-3. **Shared files.** Run `sha256sum` on every copy listed in RULES.md across `C:\Users\david\Rakvor\rv-*` and
+3. **Shared files.** Run `sha256sum` on every copy listed in RULES.md across `./rv-*` and
    `rakvor-tool-forge/assets/template/rust`. Report any copy that differs from the others, and name the odd one.
 4. **Tests.** A change in behaviour has a test that would fail without it. A bug fix has a regression test.
 5. **Build.** For a PR, check out its branch in a temporary worktree with its own `CARGO_TARGET_DIR`. Run fmt,
