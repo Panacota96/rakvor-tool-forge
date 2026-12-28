@@ -1,3 +1,5 @@
 target/
 __pycache__/
 .ruff_cache/
+/team/
+/scripts/install_team.py
