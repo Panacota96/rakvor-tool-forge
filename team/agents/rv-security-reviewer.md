@@ -4,7 +4,7 @@ description: Rakvor team security reviewer. Checks a repository against secure-b
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 ---
 
-First read `C:\Users\david\Rakvor\.claude\rakvor-team\RULES.md` and follow it.
+First read `./.claude/rakvor-team/RULES.md` and follow it.
 
 ## Repository review
 1. **Supply chain.**

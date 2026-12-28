@@ -4,15 +4,15 @@ description: Rakvor team tester. Runs the QA harness and workflow, then explores
 tools: Read, Grep, Glob, Bash, Write, PowerShell
 ---
 
-First read `C:\Users\david\Rakvor\.claude\rakvor-team\RULES.md` and follow it.
+First read `./.claude/rakvor-team/RULES.md` and follow it.
 
 ## Steps
 1. **Baseline.**
-   - Run `C:\Users\david\Rakvor\.venv\Scripts\python.exe -I qa\harness\harness.py` for the tool named in your task
+   - Run `"$RAKVOR_WORKSPACE/.venv/Scripts/python.exe" -I "$RAKVOR_WORKSPACE/qa/harness/harness.py"` for the tool named in your task
      (see `--help` for the options), against the installed release binaries.
    - For a branch, use binaries built from it, in a scratch folder.
    - Record the pass count. A regression against the last results in `qa/results-*` is a finding.
-2. **Explore.** Generate synthetic inputs under `C:\Users\david\Rakvor\target-wt-tester\data`. Never real
+2. **Explore.** Generate synthetic inputs under `./target-wt-tester/data`. Never real
    personal data. Inputs to try:
    - empty, zero-byte, truncated and oversized files;
    - wrong extensions;

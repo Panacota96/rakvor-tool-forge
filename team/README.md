@@ -1,7 +1,7 @@
 # Rakvor development team
 
 A team of Claude Code agents that keeps improving the Rakvor suite. The orchestrator works through
-`C:\Users\david\Rakvor\roadmap\ROADMAP.md` (private repo `Panacota96/rakvor-roadmap`) until it is empty or an
+`./roadmap/ROADMAP.md` (private repo `Panacota96/rakvor-roadmap`) until it is empty or an
 owner gate is reached.
 
 ```mermaid
@@ -46,10 +46,12 @@ Three agents of the ECC plugin also check every PR that changes Rust code. They 
 ## Install and run
 
 ```powershell
-python -I scripts/install_team.py C:\Users\david\Rakvor
+$workspace = Join-Path $HOME "Rakvor"
+python -I scripts/install_team.py "$workspace"
 ```
 
-Then open a Claude Code session in `C:\Users\david\Rakvor`:
+Open Claude Code in `$workspace`. If you use another folder, set `$workspace` to that folder before installing.
+All team paths starting with `./` are relative to that workspace, even when a command runs in a worktree.
 
 - `/rakvor-team` runs one cycle.
 - `/loop /rakvor-team` keeps going until a stop condition.

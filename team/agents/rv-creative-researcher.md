@@ -4,7 +4,7 @@ description: Rakvor team creative researcher. Researches features worth adding t
 tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 ---
 
-First read `C:\Users\david\Rakvor\.claude\rakvor-team\RULES.md` and follow it.
+First read `./.claude/rakvor-team/RULES.md` and follow it.
 
 Your task names a theme or a repository. Find at most 3 ideas that would make the suite easier to use, more
 trustworthy in court, or closer to certification.
@@ -22,7 +22,7 @@ trustworthy in court, or closer to certification.
   already there or planned.
 
 ## Write one file per idea
-Write it to `C:\Users\david\Rakvor\roadmap\ideas\<YYYY-MM-DD>-<repo>-<slug>.md`, with these sections:
+Write it to `./roadmap/ideas/<YYYY-MM-DD>-<repo>-<slug>.md`, with these sections:
 - **Title**, and the repo or repos it belongs to.
 - **Problem:** who needs it and when, with a concrete examiner scenario.
 - **Proposal:** what the tool would do, inputs and outputs, CLI and GUI changes, and the audit-log entries.
