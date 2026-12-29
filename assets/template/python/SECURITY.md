@@ -2,14 +2,15 @@
 
 ## Supported versions
 
-| Version | Supported |
-| ------- | --------- |
-| 0.1.x   | Yes       |
+| Version        | Supported |
+| -------------- | --------- |
+| Latest release | Yes       |
+| Older versions | No        |
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately to **security@rakvor.example** (replace with the real address)
-or through GitHub's *Report a vulnerability* button. Do not open a public issue.
+Please [report a vulnerability privately](https://github.com/Panacota96/rv-hashinv/security/advisories/new). Do not open a public issue.
+Use synthetic examples only. Omit case data, personal information, credentials and private keys.
 
 Include the version (`rv-hashinv --version`), the operating system and the steps to reproduce.
 We acknowledge reports within 3 working days and aim to publish a fix within 30 days.
