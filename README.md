@@ -12,6 +12,24 @@ flowchart LR
     NEW -->|"scripts/validate_project.py --run --tests"| OK["80/80 checks"]
 ```
 
+## Checking the explanation in a scaffold
+
+The template supplies a working example from the inventory tool. A successful build can still leave
+an explanation of the wrong domain. Start with one result a user will see. Follow it from the caller
+through the core decision to the emitted record. Check these three documents together.
+
+| File in the generated tool | Question to answer |
+| --- | --- |
+| `docs/theory.md` | Which observation supports the result, under what assumptions, and what remains unknown? |
+| `docs/architecture.md` | Which module makes the decision and what does the next component receive? |
+| `docs/development.md` | How can a developer reproduce the result with a small fixture? |
+
+For example, the inventory tool can compare digests. A media tool must also explain what a container
+tag says about a device and why that tag alone cannot identify the recorder. Follow each contents link
+after replacing a domain section. Check the named test still runs and predict how its result changes
+when one input is missing. The [validator](scripts/validate_project.py) checks for both audiences and
+diagram count. Those checks cannot establish whether the explanation matches the code.
+
 ## Layout
 
 | Path | What it is |
